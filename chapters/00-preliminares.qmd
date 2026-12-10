@@ -38,9 +38,9 @@ Se puede leer de dos maneras. Quien empieza con Python conviene que lo lea de co
 | Series, fechas y transformaciones | [0.7](#sec-prelim-pandas) | [datos macroeconómicos](01-macro-data.qmd#sec-datos-transformaciones) |
 | Gráficos | [0.8](#sec-prelim-graficos) | todas las figuras |
 | Módulos y clases | [0.9](#sec-prelim-clases) | `macrobook` y `MacroPy`, en todos los capítulos |
-| Normal multivariada, gamma, beta, inversa-Wishart | [0.10](#sec-prelim-distribuciones) | [prior de Minnesota](05-bvar.qmd#sec-bvar-minnesota), [prior de $\Sigma$](05-bvar.qmd#sec-bvar-gibbs) |
+| Normal multivariada, gamma, beta, inversa-Wishart | [0.10](#sec-prelim-distribuciones) | [prior de Minnesota](05-bvar.qmd#sec-bvar-minnesota), [prior de $\Sigma$](05-bvar.qmd#sec-bvar-gibbs), [filtro de Kalman](07-state-space.qmd#sec-estado-kalman) |
 | Monte Carlo y bootstrap | [0.11](#sec-prelim-simulacion) | [bandas](04-svar.qmd#sec-svar-bandas), [densidad predictiva](05-bvar.qmd#sec-bvar-pronostico) |
-| Bayes y Gibbs | [capítulo 2](02-univariate.qmd#sec-univariado-bayes) | todo el [capítulo 5](05-bvar.qmd) |
+| Bayes y Gibbs | [capítulo 2](02-univariate.qmd#sec-univariado-bayes) | todo el [capítulo 5](05-bvar.qmd), [simulación del estado](07-state-space.qmd#sec-estado-simulacion), [tendencia y ciclo](08-trends-cycles.qmd#sec-tendencias-bayes) |
 
 : Qué herramienta se repasa dónde y en qué capítulo se usa
 

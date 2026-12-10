@@ -35,6 +35,21 @@ def shade_episode(ax, start, end, kind: str = "recession", label=None):
     return ax.axvspan(start, end, color=color, lw=0, zorder=0, label=label)
 
 
+def shade_recessions(ax, flags, dates, kind: str = "recession"):
+    """Shade every run of ones in a 0/1 indicator (NBER recessions)."""
+    flags = np.asarray(flags, dtype=bool)
+    dates = np.asarray(dates)
+    start = None
+    for t, on in enumerate(flags):
+        if on and start is None:
+            start = t
+        if start is not None and (not on or t == len(flags) - 1):
+            end = t if on else t - 1
+            shade_episode(ax, dates[start], dates[end], kind=kind)
+            start = None
+    return ax
+
+
 def zero_line(ax, y: float = 0.0):
     """Thin horizontal reference line."""
     return ax.axhline(y, color=PALETTE["ink"], lw=0.7, zorder=1)
@@ -211,8 +226,9 @@ def _bar_width(dates) -> float:
 
 # ------------------------------------------------------- densities and traces
 def prior_posterior(ax, draws, prior_density=None, grid=None, ols_value=None,
-                    label: str = "posterior"):
-    """Posterior histogram, prior density and the OLS reference."""
+                    label: str = "posterior", ref_label: str = "MCO"):
+    """Posterior histogram, prior density and a classical reference value
+    (OLS by default; `ref_label` names it)."""
     ax = _ax(ax)
     ax.hist(draws, bins=50, density=True, color=PALETTE["accent"], alpha=0.55,
             lw=0, label=label, zorder=2)
@@ -220,7 +236,7 @@ def prior_posterior(ax, draws, prior_density=None, grid=None, ols_value=None,
         ax.plot(grid, prior_density, color=PALETTE["muted"], lw=1.2, label="prior", zorder=3)
     if ols_value is not None:
         ax.axvline(ols_value, color=PALETTE["ink"], lw=1.2, ls=(0, (4, 2)),
-                   label="MCO", zorder=4)
+                   label=ref_label, zorder=4)
     ax.grid(False, axis="x")
     return ax
 

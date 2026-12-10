@@ -35,6 +35,34 @@
 
 El ciclo $c_t$ lleva subíndice temporal y no debe confundirse con el vector de constantes $c$ de la forma reducida, que no lo lleva. El irregular es $\eta_t$ y no $\varepsilon_t$, reservado para los choques estructurales.
 
+## Espacio de estados
+
+| Símbolo | Significado |
+|:--------|:------------|
+| $\boldsymbol{\alpha}_t$ | vector de estados, $m \times 1$ |
+| $Z$, $F$, $\mathbf{c}$ | matriz de medida ($n \times m$), matriz de transición ($m \times m$) y constante de la transición |
+| $\mathbf{e}_t$, $R$ | error de medida y su covarianza |
+| $\mathbf{w}_t$, $Q$ | choques del estado y su covarianza (que puede cambiar con $t$) |
+| $\mathbf{a}_{t\mid s}$, $P_{t\mid s}$ | media y covarianza de $\boldsymbol{\alpha}_t$ dado $\mathbf{y}_{1:s}$: predicción ($s = t-1$), filtrado ($s = t$) y suavizado ($s = T$) |
+| $\mathbf{v}_t$, $\Omega_t$, $K_t$ | innovación, su covarianza y la ganancia de Kalman |
+| $G_t$ | ganancia del suavizador, $P_{t\mid t} F' P_{t+1\mid t}^{-1}$ |
+| $\mathbf{f}_t$, $\Lambda$ | factores comunes y matriz de cargas del modelo de factores |
+
+$F$ es la matriz companion cuando el modelo en forma de estado es un AR($p$) o un VAR($p$), de ahí la misma letra. $Q$ es la covarianza de los choques del estado en los capítulos 7 a 10 y la matriz ortonormal del análisis estructural en el capítulo 4; nunca aparecen juntas.
+
+## Tendencia y ciclo
+
+| Símbolo | Significado |
+|:--------|:------------|
+| $\tau_t$, $g_t$, $c_t$ | logaritmo del producto potencial, su tasa de crecimiento y la brecha |
+| $\eta_t$, $\zeta_t$, $\varepsilon_t$ | choques al nivel de la tendencia, a su crecimiento y al ciclo, con varianzas $\sigma_\eta^2$, $\sigma_\zeta^2$, $\sigma_\varepsilon^2$ |
+| $\rho_g$, $\bar g$ | persistencia y media del crecimiento tendencial |
+| $\phi_1$, $\phi_2$ | coeficientes del ciclo AR(2) |
+| $\lambda$ | parámetro de suavizado del filtro HP (1600 con datos trimestrales) |
+| $\lambda_{i,t}$ | escalas de varianza de la pandemia del choque $i$ |
+
+En el capítulo 8, $\eta_t$ es el choque al nivel de la tendencia y $\varepsilon_t$ el choque al ciclo, con varianza propia; en el capítulo 1, $\eta_t$ es el irregular de la descomposición de una serie y en los capítulos 3 a 5 $\varepsilon_t$ son los choques estructurales con covarianza identidad. $g_t$ es la tasa de crecimiento ordinaria en el capítulo 1 y la del producto potencial en el capítulo 8.
+
 ## Análisis estructural
 
 | Símbolo | Significado |

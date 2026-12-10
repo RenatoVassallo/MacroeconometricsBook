@@ -23,7 +23,7 @@ El desempleo de Estados Unidos sube en promedio siete décimas cada enero, sin q
 | PBI real de EE.UU. (sin desestacionalizar) | FRED | trimestral | `ND000334Q` |
 | PBI real del Perú (sin desestacionalizar) | BCRP | trimestral | `PN02538AQ` |
 
-Los ejercicios usan además dos series mensuales del BCRP: el PBI desestacionalizado (`PN01773AM`) y el IPC de Lima (`PN38705PM`). Los archivos crudos están en `data/raw/` y los CSV que leen los capítulos los construyen `code/python/build_us_data.py` y `code/python/build_peru_data.py`.
+Los ejercicios usan además dos series mensuales del BCRP: el PBI desestacionalizado (`PN01773AM`) y el IPC de Lima (`PN38705PM`). El PBI trimestral del BCRP empieza en 1979; este capítulo trabaja con la muestra desde 1996 y el @sec-tendencias usa la serie completa. Los archivos crudos están en `data/raw/` y los CSV que leen los capítulos los construyen `code/python/build_us_data.py` y `code/python/build_peru_data.py`.
 :::
 
 ## Cómo se ve una serie macroeconómica {#sec-datos-hechos}
@@ -53,7 +53,7 @@ unemployment = monthly["unemployment_nsa"]
 fed_funds = monthly["fed_funds"]
 gdp_us = quarterly["gdp"]["2000":]        # desestacionalizado
 gdp_us_nsa = quarterly["gdp_nsa"].dropna()  # desde 2002
-gdp_pe = read("peru_quarterly.csv", "Q")["gdp_nsa"]
+gdp_pe = read("peru_quarterly.csv", "Q")["gdp_nsa"]["1996":]
 ```
 
 ```{python}

@@ -12,7 +12,7 @@ same visual system.
 
 from .style import PALETTE, use_style, figsize, project_root, patch_macropy
 from .data import data_path, save_figure
-from . import charts, var, svar, bvar
+from . import charts, var, svar, bvar, state_space, uc
 
 __all__ = [
     "PALETTE",
@@ -26,4 +26,6 @@ __all__ = [
     "var",
     "svar",
     "bvar",
+    "state_space",
+    "uc",
 ]

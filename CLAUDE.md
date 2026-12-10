@@ -85,6 +85,14 @@ Separate clearly:
 - Bayesian objects follow Blake and Mumtaz: prior `b ~ N(b_0, H)`,
   `\Sigma ~ IW(S_0, \nu_0)`; Minnesota hyperparameters `\lambda_1` to
   `\lambda_4` and `\delta_i`.
+- State space (chapters 7 to 10): state `\boldsymbol{\alpha}_t`, measurement
+  `\mathbf{y}_t = Z \boldsymbol{\alpha}_t + \mathbf{e}_t` with `\mathbf{e}_t ~ N(0, R)`,
+  transition `\boldsymbol{\alpha}_t = \mathbf{c} + F \boldsymbol{\alpha}_{t-1} + \mathbf{w}_t`
+  with `\mathbf{w}_t ~ N(0, Q)`; filtered/smoothed moments `\mathbf{a}_{t|s}`,
+  `P_{t|s}`; innovation `\mathbf{v}_t`, covariance `\Omega_t`, gain `K_t`.
+  `F` coincides with the companion matrix; `Q` doubles as the SVAR rotation
+  of chapter 4 (documented in the appendix). Trend-cycle model: `\tau_t`, `g_t`,
+  `c_t` with shocks `\eta_t`, `\zeta_t`, `\varepsilon_t`.
 - `appendices/a-notacion.qmd` is the single source of truth; update it when a
   new symbol appears.
 
@@ -122,7 +130,13 @@ site's `chroma.css`: cherry keywords, semibold ink function names, support-blue
 strings, grey italic comments) on a light panel in both formats.
 
 MacroPy is pinned to 0.1.11 in `pyproject.toml` (and in `uv.lock`); the book
-depends on its API and its behaviour.
+depends on its API and its behaviour. Chapters 7 and 8 do not use MacroPy's
+state-space code: they implement everything in `macrobook` (transparent
+NumPy) and cross-check against `statsmodels` in the text. The Gibbs sampler of
+`macrobook.uc` was validated offline against MacroPy 0.3.3's `UCTrendCycle`
+(precision-based sampler, the author's MATLAB toolbox port): posterior means
+within Monte Carlo error and WAIC within 0.2 on US GDP, with and without the
+pandemic scales.
 
 ## Figures
 
@@ -156,7 +170,15 @@ matrix, OLS, companion, roots, Wold weights, forecasting, simulation) live in
 `code/python/macrobook/var.py`; identification, impulse responses, FEVD,
 historical decomposition, bootstrap bands and local projections live in
 `code/python/macrobook/svar.py`; the Minnesota prior, the Gibbs sampler and the
-predictive density live in `code/python/macrobook/bvar.py`; FRED-MD loading
+predictive density live in `code/python/macrobook/bvar.py`; the linear
+Gaussian state-space toolkit (Kalman filter with missing data and
+time-varying `Z`/`Q`, smoother, Carter-Kohn simulation smoother, companion
+and stationary-covariance helpers) lives in
+`code/python/macrobook/state_space.py`; the trend-cycle machinery (HP, Hamilton
+and Beveridge-Nelson filters, the UC model in state-space form, Clark's MLE
+with several starting points, the calibrated priors, the Gibbs sampler with
+the pandemic variance scales, WAIC, conditional forecasts and the
+Harding-Pagan dating rules) lives in `code/python/macrobook/uc.py`; FRED-MD loading
 (transformation codes and groups), features, direct targets, the six forecasting
 models, time-ordered tuning, the expanding-window backtest, the Diebold-Mariano
 test and grouped permutation importance live in `code/python/macrobook/ml.py`.
@@ -216,6 +238,22 @@ rebuilds the US CSVs (the replication
 samples and the FRED files) and `code/python/build_peru_data.py` the Peruvian ones,
 always from `data/raw/`. The Uhlig (2005) sample is kept in `data/raw/` for the
 sign-restriction replication; no chapter reads it yet.
+
+Chapter 7 uses quarterly PCE inflation to 2026Q2 (the local level model), US
+real GDP growth 1960Q1-2019Q4 (the AR(2) likelihood check) and the four
+coincident series of Stock and Watson (1989) from the FRED-MD panel (one-factor
+model by MLE), with the monthly NBER indicator (`USREC`, in `us_monthly.csv`)
+for shading. Chapter 8 uses US real GDP 1947Q1-2026Q2 in 100 log, the CBO
+potential (`GDPPOT`, column `potential` of `us_quarterly.csv`) and the
+quarterly NBER indicator (`USRECQ`, column `recession`) as external
+benchmarks, and Peru's quarterly GDP from 1979Q1 (the raw BCRP file now starts
+there; chapter 1 slices it to 1996 so its results are unchanged), seasonally
+adjusted with X-13 inside the chapter. Both chapters state their samples in
+the prose from executed code. Chapter 8 runs four Gibbs samplers (6000
+sweeps each, about a minute per model) and two multi-start MLEs, so a full
+re-execution takes five to six minutes; its interpretive prose is guarded
+with `assert`s (the lowest 2021-2022 gap, the smallest Clark amplitude, the
+three Peruvian likelihood corners, the first four Peruvian peaks).
 
 Chapter 11 uses the FRED-MD panel (vintage 2026-07, `data/raw/fredmd_2026-07.csv`,
 sample 1960-03 to 2025-09, series with gaps dropped), which `build_us_data.py`
