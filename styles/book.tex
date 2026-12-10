@@ -1,7 +1,8 @@
 % =====================================================================
-% Warm Folio - preámbulo LaTeX del libro (salida PDF, LuaLaTeX).
-% Valores tomados de styles/design/tokens.json.
-% Se incluye con format.pdf.include-in-header.
+% Instrument - preámbulo LaTeX del libro (salida PDF, LuaLaTeX).
+% Valores tomados de styles/design/tokens.json, que replica los tokens de
+% assets/css/tokens.css del sitio personal. Se incluye con
+% format.pdf.include-in-header.
 %
 % Nota de orden: Quarto carga amsthm, caption, float y los entornos de
 % teorema DESPUÉS de este archivo. Todo lo que depende de ellos va dentro
@@ -20,19 +21,24 @@
 \usepackage{ragged2e}
 \usepackage{tikz}
 % ---------- Colores (tokens) ----------
-\definecolor{ink}{HTML}{2A231D}
-\definecolor{muted}{HTML}{6B5F52}
-\definecolor{paper}{HTML}{FDFBF7}
-\definecolor{tint}{HTML}{F7EDE5}
-\definecolor{tintstrong}{HTML}{F0E0D6}
-\definecolor{codebg}{HTML}{FBF6F1}
-\definecolor{rule}{HTML}{DED0C4}
-\definecolor{rulesoft}{HTML}{E7DAD0}
-\definecolor{accent}{HTML}{B0472A}
-\definecolor{accentdark}{HTML}{8E3620}
-\definecolor{olive}{HTML}{4E6E38}
-\definecolor{steel}{HTML}{3D647F}
-\definecolor{shadecolor}{HTML}{FBF6F1}
+\definecolor{ink}{HTML}{0A0A0A}
+\definecolor{muted}{HTML}{5A5A5A}
+\definecolor{canvas}{HTML}{F2F2F2}
+\definecolor{surface}{HTML}{FFFFFF}
+\definecolor{surfacetwo}{HTML}{F7F7F7}
+\definecolor{rule}{HTML}{D0D0D0}
+\definecolor{rulestrong}{HTML}{858585}
+\definecolor{accent}{HTML}{C8102E}
+\definecolor{accentink}{HTML}{990F2B}
+\definecolor{accentwash}{HTML}{FBEDEF}
+\definecolor{support}{HTML}{1F5FA8}
+\definecolor{supportink}{HTML}{1B5499}
+\definecolor{supportwash}{HTML}{EAF1FA}
+\definecolor{codebg}{HTML}{F7F7F7}
+\definecolor{shadecolor}{HTML}{F7F7F7}
+\definecolor{inband90}{HTML}{FAE7EA}
+\definecolor{inband70}{HTML}{F4CFD5}
+\definecolor{inband50}{HTML}{EDB0BA}
 
 \color{ink}
 \setlength{\emergencystretch}{2em}
@@ -40,122 +46,130 @@
 \widowpenalty=10000
 \clubpenalty=10000
 
+% ---------- Rótulos: mono, versalitas, tracking 0.06 em ----------
+% La voz de anotación del sitio (.label): la misma en encabezados corridos,
+% prefijos de capítulo, etiquetas de bloque y números de figura.
+% Las familias con tracking se declaran una vez: \addfontfeature dentro de
+% un nodo de TikZ o de una cabecera de teorema rompe el análisis de TikZ.
+% HyphenChar=None: un rótulo en versalitas con tracking no se parte nunca.
+% El espaciado entre letras de luaotfload mete kerns en los nodos
+% discrecionales de un guion explícito y el filtro bidi de babel (bidi=basic,
+% el valor que pone Quarto en LuaTeX) se cae con ellos: por eso _quarto.yml
+% pasa babeloptions: [bidi=default]. El libro no necesita bidireccionalidad.
+\newfontfamily\inlabelface{IBMPlexMono}[Path=styles/fonts/,Extension=.ttf,
+  UprightFont=*-Medium,BoldFont=*-SemiBold,LetterSpace=6,HyphenChar=None]
+\newfontfamily\intitleface{IBMPlexSans}[Path=styles/fonts/,Extension=.ttf,
+  UprightFont=*-SemiBold,LetterSpace=-3,HyphenChar=None]
+\newfontfamily\inheadingface{IBMPlexSans}[Path=styles/fonts/,Extension=.ttf,
+  UprightFont=*-SemiBold,LetterSpace=-2,HyphenChar=None]
+\protected\def\inlabelfont{\inlabelface\fontsize{7.5}{9.5}\selectfont}
+\newcommand{\inlabel}[2]{\noindent{\inlabelfont\color{#1}\MakeUppercase{#2}}\par\vspace{3pt}}
+
 % ---------- Títulos ----------
 \KOMAoptions{chapterprefix=true,headings=normal}
-\setkomafont{chapterprefix}{\sffamily\bfseries\fontsize{9}{11}\selectfont\color{accent}}
-\renewcommand*{\chapterformat}{\MakeUppercase{\chapapp\nobreakspace\thechapter}}
-\setkomafont{chapter}{\rmfamily\bfseries\fontsize{26}{29}\selectfont\color{ink}}
-\setkomafont{section}{\sffamily\bfseries\fontsize{14}{17}\selectfont\color{ink}}
-\setkomafont{subsection}{\sffamily\bfseries\fontsize{11.5}{14}\selectfont\color{ink}}
-\setkomafont{subsubsection}{\sffamily\bfseries\fontsize{10.5}{13}\selectfont\color{muted}}
+\setkomafont{chapterprefix}{\inlabelfont\color{supportink}}
+% \chapapp daba "Chapter": babel no llega a fijar \chaptername con la
+% configuración que genera Quarto. El libro es sólo en español.
+\renewcommand*{\chapterformat}{\MakeUppercase{Capítulo\nobreakspace\thechapter}}
+\setkomafont{chapter}{\inheadingface\fontsize{24}{27}\selectfont\color{ink}}
+\setkomafont{section}{\sffamily\bfseries\fontsize{13}{16}\selectfont\color{ink}}
+\setkomafont{subsection}{\sffamily\bfseries\fontsize{11}{14}\selectfont\color{ink}}
+\setkomafont{subsubsection}{\sffamily\bfseries\fontsize{10}{13}\selectfont\color{muted}}
+% Un filete fino encima de cada sección, como el h2 del sitio.
+\makeatletter
+\renewcommand*{\sectionlinesformat}[4]{%
+  \Ifstr{#1}{section}{{\color{rule}\rule{\textwidth}{0.4pt}}\par\nobreak\vskip 6pt}{}%
+  \@hangfrom{\hskip #2#3}{#4}}
+\makeatother
 
 % ---------- Encabezados y folios ----------
 \clearpairofpagestyles
 \automark[section]{chapter}
-\setkomafont{pagehead}{\sffamily\fontsize{9}{11}\selectfont\color{muted}}
-\setkomafont{pagenumber}{\sffamily\fontsize{9}{11}\selectfont\color{muted}}
-\newcommand{\wfshorttitle}{Macroeconometría aplicada con Python}
-\lehead{\pagemark\quad\MakeUppercase{\wfshorttitle}}
+\setkomafont{pagehead}{\inlabelfont\color{muted}}
+\setkomafont{pagenumber}{\ttfamily\fontsize{8}{10}\selectfont\color{ink}}
+\newcommand{\inshorttitle}{Macroeconometría aplicada con Python}
+\lehead{\pagemark\quad\MakeUppercase{\inshorttitle}}
 \rohead{\MakeUppercase{\rightmark}\quad\pagemark}
 \cfoot{}
 \renewcommand*{\chapterpagestyle}{plain}
-
-% Con \flushbottom (el estilo por omisión de scrbook a dos caras) LaTeX estira
-% los espacios verticales cuando una figura flotante se pospone, y las páginas
-% con mucho código quedan con huecos enormes entre bloques. \raggedbottom deja
-% el sobrante al pie, que es lo habitual en un libro técnico.
 \raggedbottom
 
 % ---------- Bloques de código ----------
-% fvextra parte las líneas largas de los bloques de código. Quarto no lo carga
-% por su cuenta en este proyecto, así que se carga aquí (después de fancyvrb,
-% que ya está en el preámbulo) y se fija el comportamiento de corte:
-% breakanywhere evita que un identificador largo se salga del bloque de texto.
 \usepackage{fvextra}
 \fvset{breaklines=true,breakanywhere=true,breakindent=1.2em,
   breaksymbolleft={\color{muted}\footnotesize\ensuremath{\hookrightarrow}},
   breaksymbolindentleft=0pt,breaksymbolsepleft=0.4em}
 
-% El entorno Shaded de pandoc usa framed/snugshade, que al partirse entre
-% páginas deja una franja teñida vacía. Se redefine con tcolorbox partible,
-% que corta limpio y conserva el mismo fondo sin borde.
+% Panel de código: fondo tenue y filete fino, como en el sitio (versión clara).
 \AtBeginDocument{%
   \renewenvironment{Shaded}{%
     \begin{tcolorbox}[breakable, enhanced jigsaw, colback=codebg,
-      frame hidden, boxrule=0pt, sharp corners, boxsep=0pt,
+      colframe=rule, boxrule=0.4pt, sharp corners, boxsep=0pt,
       left=6pt, right=6pt, top=5pt, bottom=5pt,
       grow to left by=6pt, grow to right by=6pt,
       before skip=8pt, after skip=8pt]}{\end{tcolorbox}}}
 
 % ---------- Notas al margen ----------
-\renewcommand*{\marginfont}{\sffamily\fontsize{8}{10.5}\selectfont\color{muted}\RaggedRight}
+\renewcommand*{\marginfont}{\sffamily\fontsize{7.5}{10}\selectfont\color{muted}\RaggedRight}
 
 % ---------- Etiquetas de los bloques ----------
-\newcommand{\wfheadcolor}{ink}
-% \protected: newtheoremstyle hace xdef y así el nombre no se expande allí.
-\protected\def\wfheadfont{\sffamily\bfseries\fontsize{8.5}{10.5}\selectfont\color{\wfheadcolor}}
-\newcommand{\wfsetheadcolor}[2]{\AtBeginEnvironment{#1}{\renewcommand{\wfheadcolor}{#2}}}
-\newcommand{\wflabel}[2]{\noindent{\sffamily\bfseries\fontsize{8.5}{10.5}\selectfont\color{#1}#2}\par\vspace{3pt}}
+\newcommand{\inheadcolor}{ink}
+\protected\def\inheadfont{\inlabelfont\color{\inheadcolor}}
+\newcommand{\insetheadcolor}[2]{\AtBeginEnvironment{#1}{\renewcommand{\inheadcolor}{#2}}}
 
 \makeatletter
-\newcommand{\wfblockstyle}{%
-  \newtheoremstyle{wfblock}%
-    {8pt}{8pt}%            espacio arriba / abajo
-    {\normalfont}%         cuerpo (sin cursiva)
-    {0pt}%                 sangría
-    {\wfheadfont}%         tipo de la etiqueta
-    {}%                    sin puntuación tras la etiqueta
-    {\newline}%            la etiqueta ocupa su propia línea
+\newcommand{\inblockstyle}{%
+  \newtheoremstyle{inblock}%
+    {8pt}{8pt}%
+    {\normalfont}%
+    {0pt}%
+    {\inheadfont}%
+    {}%
+    {\newline}%
     {\thmname{\MakeUppercase{##1}}\thmnumber{\ ##2}%
      \thmnote{\ \textperiodcentered\ \MakeUppercase{##3}}}%
-  \let\th@plain\th@wfblock
-  \let\th@definition\th@wfblock
-  \let\th@remark\th@wfblock}
+  \let\th@plain\th@inblock
+  \let\th@definition\th@inblock
+  \let\th@remark\th@inblock}
 \makeatother
 
 % ---------- Cajas de los bloques ----------
-% Estilo "sólo filetes" de los bloques de resultado, como clave de tcolorbox
-% (un \newcommand no sirve: pgfkeys no lo expande antes de leer las claves).
-\tcbset{wfsolofiletes/.style={
+\tcbset{insolofiletes/.style={
   blanker, breakable, boxsep=0pt,
   left=0pt, right=0pt, top=7pt, bottom=7pt,
-  borderline north={1.2pt}{0pt}{ink},
+  borderline north={1.4pt}{0pt}{ink},
   borderline south={0.4pt}{0pt}{ink},
+  before skip=12pt, after skip=12pt}}
+\tcbset{inmodulo/.style={
+  blanker, breakable, boxsep=0pt,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  borderline={0.4pt}{0pt}{rule},
   before skip=12pt, after skip=12pt}}
 
 \AtBeginDocument{%
-  \wfblockstyle
-  % color de la etiqueta por bloque
-  \wfsetheadcolor{conjecture}{accentdark}%   Supuesto
-  \wfsetheadcolor{definition}{ink}%          Definición
-  \wfsetheadcolor{theorem}{ink}%             Resultado
-  \wfsetheadcolor{proposition}{ink}%
-  \wfsetheadcolor{lemma}{ink}%
-  \wfsetheadcolor{corollary}{ink}%
-  \wfsetheadcolor{example}{steel}%           Ejemplo / aplicación
-  \wfsetheadcolor{exercise}{muted}%          Ejercicio
-  % Supuesto: el bloque más fuerte del sistema.
+  \inblockstyle
+  \insetheadcolor{conjecture}{accentink}%   Supuesto
+  \insetheadcolor{definition}{ink}%         Definición
+  \insetheadcolor{theorem}{ink}%            Resultado
+  \insetheadcolor{proposition}{ink}%
+  \insetheadcolor{lemma}{ink}%
+  \insetheadcolor{corollary}{ink}%
+  \insetheadcolor{example}{supportink}%     Ejemplo / aplicación
+  \insetheadcolor{exercise}{muted}%         Ejercicio
+  % Supuesto: lavado cereza y barra.
   \tcolorboxenvironment{conjecture}{
-    blanker, breakable, colback=tintstrong, boxsep=0pt,
-    left=10pt, right=10pt, top=8pt, bottom=8pt,
-    borderline west={2.5pt}{0pt}{accent},
-    before skip=12pt, after skip=12pt}
-  % Definición: fondo tenue.
-  \tcolorboxenvironment{definition}{
-    blanker, breakable, colback=tint, boxsep=0pt,
-    left=10pt, right=10pt, top=8pt, bottom=8pt,
-    before skip=12pt, after skip=12pt}
-  % Resultado: sólo filetes.
-  \tcolorboxenvironment{theorem}{wfsolofiletes}
-  \tcolorboxenvironment{proposition}{wfsolofiletes}
-  \tcolorboxenvironment{lemma}{wfsolofiletes}
-  \tcolorboxenvironment{corollary}{wfsolofiletes}
-  % Ejemplo: caja blanca con filete.
+    inmodulo, colback=accentwash,
+    borderline west={2.5pt}{0pt}{accent}}
+  % Definición: módulo tranquilo.
+  \tcolorboxenvironment{definition}{inmodulo, colback=surfacetwo}
+  % Resultado: sólo filetes de tinta.
+  \tcolorboxenvironment{theorem}{insolofiletes}
+  \tcolorboxenvironment{proposition}{insolofiletes}
+  \tcolorboxenvironment{lemma}{insolofiletes}
+  \tcolorboxenvironment{corollary}{insolofiletes}
+  % Ejemplo: placa blanca con filete fuerte.
   \tcolorboxenvironment{example}{
-    blanker, breakable, colback=white, boxsep=0pt,
-    left=10pt, right=10pt, top=8pt, bottom=8pt,
-    borderline={0.4pt}{0pt}{rule},
-    before skip=12pt, after skip=12pt}
+    inmodulo, colback=surface, borderline={0.4pt}{0pt}{rulestrong}}
   % Ejercicio: filetes arriba y abajo.
   \tcolorboxenvironment{exercise}{
     blanker, breakable, boxsep=0pt,
@@ -168,123 +182,139 @@
 \newtcolorbox{intuicionblock}{
   blanker, breakable, boxsep=0pt,
   left=10pt, right=0pt, top=6pt, bottom=6pt,
-  borderline west={1.5pt}{0pt}{olive,dashed},
+  borderline west={1.2pt}{0pt}{support,dotted},
   before skip=12pt, after skip=12pt,
-  before upper={\wflabel{olive}{INTUICIÓN}}}
+  before upper={\inlabel{supportink}{Intuición}}}
 
 \newtcolorbox{cuidadoblock}{
   blanker, breakable, boxsep=0pt,
   left=10pt, right=0pt, top=6pt, bottom=6pt,
-  borderline north={0.4pt}{0pt}{accentdark},
-  borderline west={2.5pt}{0pt}{accentdark},
+  borderline north={0.4pt}{0pt}{accent},
+  borderline west={2.5pt}{0pt}{accent},
   before skip=12pt, after skip=12pt,
-  before upper={\wflabel{accentdark}{CUIDADO}}}
+  before upper={\inlabel{accentink}{Cuidado}}}
 
 \newtcolorbox{solucionblock}{
   blanker, breakable, boxsep=0pt,
   left=0pt, right=0pt, top=2pt, bottom=6pt,
   before skip=10pt, after skip=12pt,
   fontupper=\small,
-  before upper={\wflabel{muted}{SOLUCIÓN}}}
+  before upper={\inlabel{muted}{Solución}}}
 
 \newtcolorbox{preguntablock}{
-  blanker, breakable, boxsep=0pt,
-  left=12pt, right=0pt, top=6pt, bottom=6pt,
-  borderline west={2.5pt}{0pt}{accent},
+  inmodulo, colback=surfacetwo,
+  borderline west={2.5pt}{0pt}{ink},
   before skip=10pt, after skip=14pt,
-  fontupper=\fontsize{12}{16.5}\selectfont,
-  before upper={\wflabel{accentdark}{LA PREGUNTA ECONÓMICA}}}
+  fontupper=\sffamily\fontsize{12}{16}\selectfont,
+  before upper={\inlabel{supportink}{La pregunta económica}}}
 
 \newtcolorbox{datosblock}{
-  blanker, breakable, colback=tint, boxsep=0pt,
-  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  inmodulo, colback=surfacetwo,
   before skip=12pt, after skip=14pt,
   fontupper=\small,
-  before upper={\wflabel{ink}{DATOS UTILIZADOS}}}
+  before upper={\inlabel{supportink}{Datos utilizados}}}
 
 \newtcolorbox{aprendizajesblock}{
   blanker, breakable, boxsep=0pt,
   left=0pt, right=0pt, top=4pt, bottom=4pt,
   before skip=10pt, after skip=12pt,
-  before upper={\wflabel{ink}{QUÉ VAS A APRENDER}}}
+  before upper={\inlabel{supportink}{Qué vas a aprender}}}
 
 \newtcolorbox{ideasblock}{
   blanker, breakable, boxsep=0pt,
   left=0pt, right=0pt, top=6pt, bottom=6pt,
-  borderline north={1.2pt}{0pt}{ink},
+  borderline north={1.4pt}{0pt}{ink},
   before skip=14pt, after skip=12pt,
-  before upper={\wflabel{ink}{IDEAS CLAVE}}}
+  before upper={\inlabel{ink}{Ideas clave}}}
 
 % ---------- Leyendas, flotantes y enlaces ----------
+% "FIGURA 5.3" en mono azul, el texto en sans; un filete fino separa la
+% figura de su leyenda, como la placa del sitio.
 \makeatletter
 \AtBeginDocument{%
-  \captionsetup{font={sf,small,color=ink},labelfont={sf,bf},labelsep=period,
+  % (los ganchos guardan el código tal cual: aquí # va simple)
+  \DeclareCaptionLabelFormat{instrument}{{\inlabelfont\color{supportink}\MakeUppercase{#1 #2}}}%
+  \DeclareCaptionFormat{plate}{{\color{rule}\rule{\linewidth}{0.4pt}}\par\vskip 3pt #1#2#3\par}%
+  \captionsetup{font={sf,small,color=ink},labelformat=instrument,labelsep=quad,
                 justification=raggedright,singlelinecheck=false,skip=6pt}%
+  \captionsetup[figure]{format=plate}%
   \@ifundefined{c@algoritmo}{}{%
     \floatstyle{ruled}\restylefloat{algoritmo}%
-    \captionsetup[algoritmo]{font={sf,small},labelfont={sf,bf},labelsep=period,skip=4pt}%
-    % Quarto centra el contenido de los flotantes; en un algoritmo estorba.
+    \captionsetup[algoritmo]{font={sf,small},labelformat=instrument,labelsep=quad,skip=4pt}%
     \AtBeginEnvironment{algoritmo}{\let\centering\relax}}%
-  \hypersetup{colorlinks=true,linkcolor=accentdark,citecolor=accentdark,
-              urlcolor=accent,filecolor=accent,linktoc=all}}
+  \hypersetup{colorlinks=true,linkcolor=accentink,citecolor=accentink,
+              urlcolor=accentink,filecolor=accentink,linktoc=all}}
 \makeatother
 
 % ---------------------------------------------------------------------
-% Portada (diseño Warm Folio, versión de septiembre de 2026).
-% Un solo motivo: tres densidades sobre una misma base, de la difusa a la
-% concentrada, con un filete en la moda. Sin imágenes ni degradados.
+% Portada (Instrument). Lienzo gris, un módulo blanco con filete, rótulo
+% en mono azul, título en Plex Sans, un abanico de pronóstico como único
+% motivo y una tira de lecturas al pie. Sin imágenes ni degradados.
 % ---------------------------------------------------------------------
-\definecolor{densuno}{HTML}{E4C6B4}
-\definecolor{densdos}{HTML}{CE8C70}
-\definecolor{denstres}{HTML}{B0472A}
+\newcommand{\inportadatitulo}{Macroeconometría\\aplicada con Python}
+\newcommand{\inportadasubtitulo}{De los datos macro a la inferencia estructural y el pronóstico}
+\newcommand{\inportadaautor}{Renato Vassallo}
+\newcommand{\inportadaeyebrow}{Libro abierto de posgrado \textperiodcentered\ Edición 2026}
 
-\newcommand{\wfportadatitulo}{Macroeconometría\\aplicada con Python}
-\newcommand{\wfportadasubtitulo}{De los datos macro a la inferencia estructural y el pronóstico}
-\newcommand{\wfportadaautor}{Renato Vassallo}
-\newcommand{\wfportadaeyebrow}{LIBRO ABIERTO DE POSGRADO \textperiodcentered\ EDICIÓN 2026}
+\newcommand{\inreadout}[3]{%
+  \node[anchor=north west, inner sep=0pt, xshift=#1, yshift=-7.95in]
+    at (current page.north west) {\inlabelfont\color{muted}\MakeUppercase{#2}};
+  \node[anchor=north west, inner sep=0pt, xshift=#1, yshift=-8.15in]
+    at (current page.north west) {\sffamily\fontsize{9.5}{12}\selectfont\color{ink}#3};}
 
+\makeatletter
 \renewcommand{\maketitle}{%
   \begin{titlepage}%
   \thispagestyle{empty}%
   \begin{tikzpicture}[remember picture, overlay, x=1in, y=1in]
-    % fondo
-    \fill[tint] (current page.south west) rectangle (current page.north east);
-    % bloque de texto superior
-    \node[anchor=north west, xshift=1.05in, yshift=-1.95in, inner sep=0pt,
-          font=\sffamily\bfseries\fontsize{9}{11}\selectfont, text=accent]
-      at (current page.north west) {\wfportadaeyebrow};
-    \draw[ink, line width=0.5pt]
-      ([xshift=1.05in, yshift=-2.12in] current page.north west) --
-      ([xshift=-1.05in, yshift=-2.12in] current page.north east);
-    \node[anchor=north west, xshift=1.02in, yshift=-2.45in, inner sep=0pt, align=left,
-          font=\rmfamily\bfseries\fontsize{34}{41}\selectfont, text=ink]
-      at (current page.north west) {\wfportadatitulo};
-    \node[anchor=north west, xshift=1.05in, yshift=-4.15in, inner sep=0pt, align=left,
-          text width=5.0in, font=\rmfamily\fontsize{15}{20}\selectfont, text=muted]
-      at (current page.north west) {\wfportadasubtitulo};
-    % motivo: tres densidades
-    \path (current page.south west) ++(1.05in, 2.75in) coordinate (base);
+    \fill[canvas] (current page.south west) rectangle (current page.north east);
+    % el módulo
+    \fill[surface] ([xshift=0.55in, yshift=0.55in] current page.south west)
+      rectangle ([xshift=-0.55in, yshift=-0.55in] current page.north east);
+    \draw[rule, line width=0.4pt] ([xshift=0.55in, yshift=0.55in] current page.south west)
+      rectangle ([xshift=-0.55in, yshift=-0.55in] current page.north east);
+    % rótulo y título
+    \node[anchor=north west, xshift=1.0in, yshift=-1.15in, inner sep=0pt]
+      at (current page.north west) {\inlabelfont\color{supportink}\MakeUppercase{\inportadaeyebrow}};
+    \node[anchor=north west, xshift=0.98in, yshift=-1.55in, inner sep=0pt, align=left,
+          font=\intitleface\fontsize{38}{42}\selectfont, text=ink]
+      at (current page.north west) {\inportadatitulo};
+    \node[anchor=north west, xshift=1.0in, yshift=-3.05in, inner sep=0pt, align=left,
+          text width=4.9in, font=\sffamily\fontsize{14}{19}\selectfont, text=muted]
+      at (current page.north west) {\inportadasubtitulo};
+    \node[anchor=north west, xshift=1.0in, yshift=-3.85in, inner sep=0pt,
+          font=\sffamily\fontsize{14}{18}\selectfont, text=ink]
+      at (current page.north west) {\inportadaautor};
+    % motivo: abanico de pronóstico
+    \path (current page.north west) ++(1.0in, -7.25in) coordinate (base);
     \begin{scope}[shift={(base)}]
-      \fill[densuno] plot[domain=0:4.9, samples=170, smooth]
-        (\x, {1.029*exp(-0.5*((\x-2.058)/1.274)^2)}) -- (4.9,0) -- (0,0) -- cycle;
-      \fill[densdos] plot[domain=0:4.9, samples=170, smooth]
-        (\x, {1.617*exp(-0.5*((\x-2.450)/0.637)^2)}) -- (4.9,0) -- (0,0) -- cycle;
-      \fill[denstres] plot[domain=0:4.9, samples=170, smooth]
-        (\x, {2.254*exp(-0.5*((\x-2.695)/0.2695)^2)}) -- (4.9,0) -- (0,0) -- cycle;
-      \draw[ink, line width=0.5pt] (2.695,0) -- (2.695,2.377);
-      \draw[ink, line width=0.7pt] (0,0) -- (4.9,0);
+      \foreach \g in {0.575, 1.15, 1.725}
+        \draw[rule, line width=0.4pt] (0,\g) -- (5.0,\g);
+      \draw[rulestrong, line width=0.4pt] (0,0) -- (5.0,0);
+      % motivo de portada: abanico de pronóstico (generado por motif.py)
+      \def\inmotiforigin{3.209}
+      \fill[inband90] (3.209,1.420) -- (3.284,1.268) -- (3.358,1.202) -- (3.433,1.150) -- (3.507,1.107) -- (3.582,1.070) -- (3.657,1.035) -- (3.731,1.003) -- (3.806,0.972) -- (3.881,0.942) -- (3.955,0.912) -- (4.030,0.882) -- (4.104,0.852) -- (4.179,0.821) -- (4.254,0.789) -- (4.328,0.757) -- (4.403,0.723) -- (4.478,0.689) -- (4.552,0.655) -- (4.627,0.620) -- (4.701,0.585) -- (4.776,0.550) -- (4.851,0.516) -- (4.925,0.482) -- (5.000,0.449) -- (5.000,1.829) -- (4.925,1.833) -- (4.851,1.837) -- (4.776,1.841) -- (4.701,1.845) -- (4.627,1.848) -- (4.552,1.850) -- (4.478,1.851) -- (4.403,1.850) -- (4.328,1.848) -- (4.254,1.843) -- (4.179,1.837) -- (4.104,1.828) -- (4.030,1.817) -- (3.955,1.803) -- (3.881,1.787) -- (3.806,1.769) -- (3.731,1.748) -- (3.657,1.725) -- (3.582,1.699) -- (3.507,1.671) -- (3.433,1.638) -- (3.358,1.600) -- (3.284,1.550) -- (3.209,1.420) -- cycle;
+      \fill[inband70] (3.209,1.420) -- (3.284,1.325) -- (3.358,1.281) -- (3.433,1.248) -- (3.507,1.220) -- (3.582,1.196) -- (3.657,1.173) -- (3.731,1.152) -- (3.806,1.132) -- (3.881,1.111) -- (3.955,1.091) -- (4.030,1.069) -- (4.104,1.047) -- (4.179,1.024) -- (4.254,1.000) -- (4.328,0.975) -- (4.403,0.949) -- (4.478,0.922) -- (4.552,0.894) -- (4.627,0.866) -- (4.701,0.837) -- (4.776,0.808) -- (4.851,0.780) -- (4.925,0.752) -- (5.000,0.725) -- (5.000,1.553) -- (4.925,1.563) -- (4.851,1.573) -- (4.776,1.583) -- (4.701,1.593) -- (4.627,1.602) -- (4.552,1.611) -- (4.478,1.619) -- (4.403,1.625) -- (4.328,1.629) -- (4.254,1.632) -- (4.179,1.634) -- (4.104,1.633) -- (4.030,1.630) -- (3.955,1.625) -- (3.881,1.618) -- (3.806,1.610) -- (3.731,1.599) -- (3.657,1.587) -- (3.582,1.574) -- (3.507,1.558) -- (3.433,1.541) -- (3.358,1.520) -- (3.284,1.494) -- (3.209,1.420) -- cycle;
+      \fill[inband50] (3.209,1.420) -- (3.284,1.367) -- (3.358,1.341) -- (3.433,1.321) -- (3.507,1.305) -- (3.582,1.290) -- (3.657,1.277) -- (3.731,1.264) -- (3.806,1.251) -- (3.881,1.238) -- (3.955,1.224) -- (4.030,1.209) -- (4.104,1.194) -- (4.179,1.177) -- (4.254,1.158) -- (4.328,1.139) -- (4.403,1.118) -- (4.478,1.096) -- (4.552,1.073) -- (4.627,1.050) -- (4.701,1.026) -- (4.776,1.002) -- (4.851,0.978) -- (4.925,0.955) -- (5.000,0.932) -- (5.000,1.346) -- (4.925,1.360) -- (4.851,1.375) -- (4.776,1.389) -- (4.701,1.404) -- (4.627,1.418) -- (4.552,1.432) -- (4.478,1.444) -- (4.403,1.456) -- (4.328,1.466) -- (4.254,1.474) -- (4.179,1.481) -- (4.104,1.486) -- (4.030,1.490) -- (3.955,1.491) -- (3.881,1.492) -- (3.806,1.490) -- (3.731,1.488) -- (3.657,1.484) -- (3.582,1.479) -- (3.507,1.474) -- (3.433,1.468) -- (3.358,1.461) -- (3.284,1.451) -- (3.209,1.420) -- cycle;
+      \draw[ink, line width=1.1pt, line join=round, line cap=round] (0.000,1.351) -- (0.075,1.548) -- (0.149,1.655) -- (0.224,1.564) -- (0.299,1.504) -- (0.373,1.426) -- (0.448,1.449) -- (0.522,1.406) -- (0.597,1.452) -- (0.672,1.291) -- (0.746,1.499) -- (0.821,1.524) -- (0.896,1.632) -- (0.970,1.650) -- (1.045,1.644) -- (1.119,1.690) -- (1.194,1.710) -- (1.269,1.585) -- (1.343,1.450) -- (1.418,1.371) -- (1.493,1.138) -- (1.567,0.900) -- (1.642,0.881) -- (1.716,0.775) -- (1.791,0.619) -- (1.866,0.635) -- (1.940,0.701) -- (2.015,0.709) -- (2.090,0.709) -- (2.164,0.840) -- (2.239,0.980) -- (2.313,0.955) -- (2.388,0.870) -- (2.463,0.882) -- (2.537,0.892) -- (2.612,0.806) -- (2.687,0.829) -- (2.761,0.910) -- (2.836,0.903) -- (2.910,0.908) -- (2.985,1.071) -- (3.060,1.225) -- (3.134,1.442) -- (3.209,1.420);
+      \draw[accent, line width=1.1pt, line join=round, line cap=round] (3.209,1.420) -- (3.284,1.409) -- (3.358,1.401) -- (3.433,1.394) -- (3.507,1.389) -- (3.582,1.385) -- (3.657,1.380) -- (3.731,1.376) -- (3.806,1.371) -- (3.881,1.365) -- (3.955,1.358) -- (4.030,1.350) -- (4.104,1.340) -- (4.179,1.329) -- (4.254,1.316) -- (4.328,1.302) -- (4.403,1.287) -- (4.478,1.270) -- (4.552,1.253) -- (4.627,1.234) -- (4.701,1.215) -- (4.776,1.196) -- (4.851,1.176) -- (4.925,1.157) -- (5.000,1.139);
+      \fill[surface] (3.209,1.420) circle (1.6pt);
+      \draw[ink, line width=0.9pt] (3.209,1.420) circle (1.6pt);
+      \draw[ink, line width=0.5pt, dash pattern=on 1pt off 2pt] (\inmotiforigin,0) -- (\inmotiforigin,2.3);
     \end{scope}
-    % pie
-    \node[anchor=south west, xshift=1.05in, yshift=1.55in, inner sep=0pt,
-          font=\rmfamily\fontsize{15}{18}\selectfont, text=ink]
-      at (current page.south west) {\wfportadaautor};
-    \node[anchor=south west, xshift=1.05in, yshift=1.25in, inner sep=0pt,
-          font=\sffamily\fontsize{8.5}{11}\selectfont, text=muted]
-      at (current page.south west) {CC BY-NC-SA 4.0 \textperiodcentered\ compilado el \today};
-    \node[anchor=south east, xshift=-1.05in, yshift=1.25in, inner sep=0pt, align=right,
-          font=\ttfamily\fontsize{8.5}{13}\selectfont, text=accent]
-      at (current page.south east)
-      {VAR \textperiodcentered\ BVAR \textperiodcentered\ SVAR\\espacio de estados \textperiodcentered\ ML};
+    \node[anchor=north west, inner sep=0pt, xshift=1.0in, yshift=-4.55in]
+      at (current page.north west) {\inlabelfont\color{supportink}\MakeUppercase{Abanico de pronóstico \textperiodcentered\ bandas de 50, 70 y 90 \%}};
+    % tira de lecturas
+    \draw[rule, line width=0.4pt] ([xshift=0.55in, yshift=-7.75in] current page.north west) --
+      ([xshift=-0.55in, yshift=-7.75in] current page.north east);
+    \foreach \x in {2.03in, 3.51in, 4.99in}
+      \draw[rule, line width=0.4pt] ([xshift=\x, yshift=-7.75in] current page.north west) --
+        ([xshift=\x, yshift=-8.65in] current page.north west);
+    \inreadout{0.80in}{Formato}{Quarto + Python}
+    \inreadout{2.28in}{Licencia}{CC BY-NC-SA 4.0}
+    \inreadout{3.76in}{Código}{MIT}
+    \inreadout{5.24in}{Compilado}{\@date}
   \end{tikzpicture}
   \end{titlepage}%
 }
+\makeatother

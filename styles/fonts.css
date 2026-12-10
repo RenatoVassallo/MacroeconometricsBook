@@ -1,37 +1,66 @@
 /* Tipografías del libro (SIL OFL 1.1). Archivos en styles/fonts/web/. */
 @font-face {
-  font-family: "EB Garamond";
-  src: url("fonts/web/EBGaramond-wght.woff2") format("woff2-variations"),
-       url("fonts/web/EBGaramond-wght.woff2") format("woff2");
-  font-weight: 400 800; font-style: normal; font-display: swap;
+  font-family: "IBM Plex Sans";
+  src: url("fonts/web/IBMPlexSans-Regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
-  font-family: "EB Garamond";
-  src: url("fonts/web/EBGaramond-Italic-wght.woff2") format("woff2-variations"),
-       url("fonts/web/EBGaramond-Italic-wght.woff2") format("woff2");
-  font-weight: 400 800; font-style: italic; font-display: swap;
+  font-family: "IBM Plex Sans";
+  src: url("fonts/web/IBMPlexSans-Italic.woff2") format("woff2");
+  font-weight: 400; font-style: italic; font-display: swap;
 }
 @font-face {
-  font-family: "Source Sans 3";
-  src: url("fonts/web/SourceSans3-wght.woff2") format("woff2-variations"),
-       url("fonts/web/SourceSans3-wght.woff2") format("woff2");
-  font-weight: 200 900; font-style: normal; font-display: swap;
+  font-family: "IBM Plex Sans";
+  src: url("fonts/web/IBMPlexSans-Medium.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
 }
 @font-face {
-  font-family: "Source Sans 3";
-  src: url("fonts/web/SourceSans3-Italic-wght.woff2") format("woff2-variations"),
-       url("fonts/web/SourceSans3-Italic-wght.woff2") format("woff2");
-  font-weight: 200 900; font-style: italic; font-display: swap;
+  font-family: "IBM Plex Sans";
+  src: url("fonts/web/IBMPlexSans-SemiBold.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
 }
 @font-face {
-  font-family: "JetBrains Mono";
-  src: url("fonts/web/JetBrainsMono-wght.woff2") format("woff2-variations"),
-       url("fonts/web/JetBrainsMono-wght.woff2") format("woff2");
-  font-weight: 100 800; font-style: normal; font-display: swap;
+  font-family: "IBM Plex Sans";
+  src: url("fonts/web/IBMPlexSans-SemiBoldItalic.woff2") format("woff2");
+  font-weight: 600; font-style: italic; font-display: swap;
 }
 @font-face {
-  font-family: "JetBrains Mono";
-  src: url("fonts/web/JetBrainsMono-Italic-wght.woff2") format("woff2-variations"),
-       url("fonts/web/JetBrainsMono-Italic-wght.woff2") format("woff2");
-  font-weight: 100 800; font-style: italic; font-display: swap;
+  font-family: "IBM Plex Mono";
+  src: url("fonts/web/IBMPlexMono-Regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/web/IBMPlexMono-Italic.woff2") format("woff2");
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/web/IBMPlexMono-Medium.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/web/IBMPlexMono-SemiBold.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Serif";
+  src: url("fonts/web/IBMPlexSerif-Regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Serif";
+  src: url("fonts/web/IBMPlexSerif-Italic.woff2") format("woff2");
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Serif";
+  src: url("fonts/web/IBMPlexSerif-SemiBold.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Serif";
+  src: url("fonts/web/IBMPlexSerif-SemiBoldItalic.woff2") format("woff2");
+  font-weight: 600; font-style: italic; font-display: swap;
 }

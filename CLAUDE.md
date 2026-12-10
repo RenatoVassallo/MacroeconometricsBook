@@ -117,10 +117,9 @@ Standard topics the book does not develop (lag selection, residual diagnostics,
 unit roots and cointegration) live in one "Otros temas" section per chapter:
 criteria, good practice and where to study them.
 
-Syntax highlighting: `styles/warmfolio.theme` (ink keywords, steel blue for
-function names, olive strings, terracotta numbers). Two alternates ship with the
-book, `warmfolio-minimo.theme` and `warmfolio-azul.theme`; switch by changing
-`highlight-style` in `_quarto.yml`.
+Syntax highlighting: `styles/instrument.theme` (monochrome plus cherry, as the
+site's `chroma.css`: cherry keywords, semibold ink function names, support-blue
+strings, grey italic comments) on a light panel in both formats.
 
 MacroPy is pinned to 0.1.11 in `pyproject.toml` (and in `uv.lock`); the book
 depends on its API and its behaviour.
@@ -169,8 +168,10 @@ formats then draw at their own physical size with the same 8.5 pt type, and the
 web shows the figure at the full width of the text column. `styles/matplotlib.mplstyle`
 deliberately does not set `figure.figsize`.
 
-Stacked decompositions use `PALETA["rellenos"]`, not `PALETA["choques"]`: see
-`styles/design/NOTAS-IMPLEMENTACION.md` for why.
+Stacked decompositions use `PALETTE["fills"]`, not `PALETTE["shocks"]`: see
+`styles/design/NOTAS-IMPLEMENTACION.md` for why. Figures are labelled in IBM
+Plex Sans; the shock palette is ink, support blue, cherry, amber, green, grey,
+with line styles and markers as the second signal.
 
 ## Content blocks
 
@@ -346,16 +347,27 @@ used MacroPy's block-exogeneity mask inverted (see their `LEEME.md`), so every
 result estimated with `b_exo` there is wrong. Reuse the explanations, never the
 numbers or the figures.
 
-## Cover
+## Cover and social card
 
 The PDF cover is drawn in TikZ inside `styles/book.tex` (`\maketitle` is
-redefined): tint page, eyebrow, title, subtitle, the three-densities motif and
-the author block. The same motif is an inline SVG at the top of `index.qmd` for
-the web. To change the title or the author, edit the `\wfportada*` macros.
+redefined): grey canvas, a white module with a hairline, the kicker in mono
+blue, title and subtitle in Plex Sans, a fan-chart motif and a readout strip
+(format, licence, code licence, build date). The same motif is an inline SVG at
+the top of `index.qmd` for the web. To change the title or the author, edit the
+`\inportada*` macros. The 1200 x 630 social card is
+`styles/design/tarjeta-social.html`, rendered to `styles/social-card.png` by
+`scripts/tarjeta_social.py` (Playwright); `_quarto.yml` points `book.image` at
+it with `open-graph` and `twitter-card` on.
 
 ## Design system
 
-The visual system is "Warm Folio" (see `styles/design/`). Tokens live in
-`styles/design/tokens.json`; the implementation notes and the deliberate
-deviations are in `styles/design/NOTAS-IMPLEMENTACION.md`. Change a colour or a
-size there first, then in `book.scss`, `book.tex` and `matplotlib.mplstyle`.
+The visual system is "Instrument", the personal site's system (December 2026);
+see `styles/design/README.md`. Tokens live in `styles/design/tokens.json`,
+which mirrors the site's `assets/css/tokens.css` and adds what the book needs;
+the deliberate deviations between web and PDF, and the LaTeX traps met on the
+way (tracked fonts inside TikZ nodes, babel's `bidi=basic`, `\chapapp`), are in
+`styles/design/NOTAS-IMPLEMENTACION.md`. Change a colour or a size there first,
+then in `book.scss`, `book.tex`, `matplotlib.mplstyle` and `style.py`. Fonts:
+IBM Plex Serif (text), Plex Sans (headings, labels, figures), Plex Mono (code
+and every label: uppercase, tracked 0.06 em) and STIX Two Math (PDF math), all
+vendored in `styles/fonts/` as TTF plus woff2, SIL OFL.

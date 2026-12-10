@@ -114,14 +114,9 @@ para que en el PDF salgan como etiqueta y no como sección del libro.
 
 ## Resaltado de código
 
-El tema por defecto es `styles/warmfolio.theme`. Hay dos alternativas listas:
-
-| Tema | Aspecto |
-|:-----|:--------|
-| `warmfolio.theme` | palabras clave en tinta, nombres de función en azul acero, cadenas en oliva, números en terracota |
-| `warmfolio-minimo.theme` | casi monocromo: sólo cadenas y comentarios salen del gris |
-| `warmfolio-azul.theme` | palabras clave en azul acero, al estilo de un editor |
-
+El tema es `styles/instrument.theme`: monocromo más cereza, como el código del
+sitio personal, sobre un panel claro (palabras clave en cereza, nombres de
+función en tinta seminegrita, cadenas en azul, comentarios en gris cursiva).
 Para cambiarlo, edita `highlight-style` en `_quarto.yml`.
 
 ## Figuras

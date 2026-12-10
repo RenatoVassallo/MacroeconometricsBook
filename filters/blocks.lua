@@ -14,6 +14,7 @@
    3. Sustituye los paréntesis del nombre en las cabeceras de los entornos
       numerados por un punto medio: "Supuesto 5.1 (nombre)" -> "Supuesto 5.1 · nombre".
    4. Numera el capítulo 0 en el PDF (véase `Header` más abajo).
+   5. En HTML, aísla el rótulo de las leyendas en un <span class="float-label">.
 
   Convención: dentro de un .panel-tabset los títulos de pestaña se escriben
   como encabezados de nivel 4 (####). Con number-depth: 2 y toc-depth: 2 salen
@@ -36,6 +37,31 @@ local html_label = {
   pregunta = "La pregunta económica",
   ["datos-usados"] = "Datos utilizados",
 }
+
+-- 5. En HTML, separa el rótulo de las leyendas ("Figura 4.1", "Tabla 4.1",
+--    "Algoritmo 4.1") en un <span class="float-label"> para que book.scss lo
+--    componga en mono azul, como los números de figura del sitio, y quita los
+--    dos puntos. Cuando este filtro corre, Quarto ya escribió <figcaption>
+--    como HTML crudo y la leyenda es el bloque Plain que lo sigue, cuyos
+--    primeros inlines son Str("Figura"), Str(nbsp), Str("4.1"), Str(":").
+local function label_float_captions(blocks)
+  if not quarto.doc.is_format("html") then return nil end
+  for i, b in ipairs(blocks) do
+    local nb = blocks[i + 1]
+    if b.t == "RawBlock" and b.text:find("<figcaption") and nb
+       and (nb.t == "Plain" or nb.t == "Para") and #nb.content >= 4
+       and nb.content[1].t == "Str" and nb.content[3].t == "Str"
+       and nb.content[4].t == "Str" and nb.content[4].text == ":"
+       and nb.content[3].text:match("^[%d%.]+$") then
+      local label = pandoc.Span(
+        { nb.content[1], nb.content[2], nb.content[3] }, { class = "float-label" })
+      local rest = pandoc.List({ label })
+      for j = 5, #nb.content do rest:insert(nb.content[j]) end
+      nb.content = rest
+    end
+  end
+  return blocks
+end
 
 local function has_class(el, name)
   for _, c in ipairs(el.classes) do
@@ -151,4 +177,4 @@ function Header(el)
   return nil
 end
 
-return { { Meta = Meta }, { Div = Div, Span = Span, Header = Header } }
+return { { Meta = Meta }, { Div = Div, Span = Span, Header = Header }, { Blocks = label_float_captions } }

@@ -1,0 +1,44 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Tarjeta social</title>
+<!-- Tarjeta social del libro (1200 x 630). Se convierte en PNG con scripts/tarjeta_social.py. -->
+<style>
+@font-face{font-family:"IBM Plex Sans";src:url(../fonts/web/IBMPlexSans-Regular.woff2);font-weight:400}
+@font-face{font-family:"IBM Plex Sans";src:url(../fonts/web/IBMPlexSans-SemiBold.woff2);font-weight:600}
+@font-face{font-family:"IBM Plex Mono";src:url(../fonts/web/IBMPlexMono-Medium.woff2);font-weight:500}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;background:#F2F2F2;font-family:"IBM Plex Sans";color:#0A0A0A;padding:36px}
+.mod{position:relative;width:1128px;height:558px;background:#fff;border:1px solid #D0D0D0;display:grid;grid-template-columns:600px 1fr;grid-template-rows:1fr 96px}
+.txt{padding:52px 48px 0 52px}
+.label{font-family:"IBM Plex Mono";font-weight:500;font-size:16px;letter-spacing:0.06em;text-transform:uppercase;color:#1B5499}
+h1{font-size:62px;line-height:1.02;letter-spacing:-0.03em;font-weight:600;margin:26px 0 22px}
+.sub{font-size:23px;line-height:1.3;color:#5A5A5A;max-width:26ch}
+.author{margin-top:26px;font-size:22px}
+.fig{border-left:1px solid #D0D0D0;padding:52px 40px 36px 40px;display:flex;flex-direction:column;gap:18px;justify-content:space-between}
+.fig svg{width:100%;height:auto;margin:0 !important}
+.strip{grid-column:1/3;border-top:1px solid #D0D0D0;display:grid;grid-template-columns:repeat(4,1fr)}
+.strip div{padding:20px 0 0 52px;border-right:1px solid #D0D0D0}
+.strip div:nth-child(n+2){padding-left:28px}
+.strip div:last-child{border-right:0}
+.strip .label{font-size:13px;color:#5A5A5A;display:block;margin-bottom:6px}
+.strip b{font-weight:400;font-size:19px}
+</style></head><body><div class="mod">
+<div class="txt"><span class="label">Libro abierto de posgrado · Edición 2026</span>
+<h1>Macroeconometría aplicada con Python</h1>
+<p class="sub">De los datos macro a la inferencia estructural y el pronóstico</p>
+<p class="author">Renato Vassallo</p></div>
+<div class="fig"><span class="label">Abanico de pronóstico · 50, 70 y 90 %</span>
+<svg viewBox="0 0 520 300" width="100%" role="img" aria-label="Abanico de pronóstico: historia en tinta, mediana en cereza y bandas de 50, 70 y 90 por ciento." style="display:block; max-width:520px; margin:0 0 1.6rem 0;">
+  <line x1="0" y1="225.0" x2="520" y2="225.0" stroke="#E3E3E3" stroke-width="1"/>
+  <line x1="0" y1="150.0" x2="520" y2="150.0" stroke="#E3E3E3" stroke-width="1"/>
+  <line x1="0" y1="75.0" x2="520" y2="75.0" stroke="#E3E3E3" stroke-width="1"/>
+  <line x1="0" y1="299.5" x2="520" y2="299.5" stroke="#858585" stroke-width="1"/>
+  <polygon points="333.7,114.8 341.5,134.6 349.3,143.3 357.0,149.9 364.8,155.6 372.5,160.5 380.3,165.0 388.1,169.2 395.8,173.2 403.6,177.1 411.3,181.0 419.1,184.9 426.9,188.9 434.6,192.9 442.4,197.1 450.1,201.3 457.9,205.6 465.7,210.1 473.4,214.6 481.2,219.1 489.0,223.7 496.7,228.2 504.5,232.7 512.2,237.1 520.0,241.4 520.0,61.4 512.2,60.9 504.5,60.4 496.7,59.8 489.0,59.4 481.2,59.0 473.4,58.7 465.7,58.6 457.9,58.7 450.1,59.0 442.4,59.6 434.6,60.4 426.9,61.6 419.1,63.0 411.3,64.8 403.6,66.9 395.8,69.3 388.1,72.0 380.3,75.0 372.5,78.3 364.8,82.1 357.0,86.3 349.3,91.3 341.5,97.8 333.7,114.8" fill="#FAE7EA"/>
+  <polygon points="333.7,114.8 341.5,127.2 349.3,132.9 357.0,137.2 364.8,140.9 372.5,144.1 380.3,147.0 388.1,149.7 395.8,152.4 403.6,155.0 411.3,157.7 419.1,160.5 426.9,163.4 434.6,166.4 442.4,169.6 450.1,172.8 457.9,176.2 465.7,179.8 473.4,183.4 481.2,187.1 489.0,190.8 496.7,194.5 504.5,198.3 512.2,201.9 520.0,205.4 520.0,97.4 512.2,96.2 504.5,94.9 496.7,93.5 489.0,92.2 481.2,91.0 473.4,89.9 465.7,88.9 457.9,88.1 450.1,87.5 442.4,87.1 434.6,86.9 426.9,87.0 419.1,87.4 411.3,88.0 403.6,88.9 395.8,90.0 388.1,91.4 380.3,93.0 372.5,94.8 364.8,96.8 357.0,99.0 349.3,101.7 341.5,105.2 333.7,114.8" fill="#F4CFD5"/>
+  <polygon points="333.7,114.8 341.5,121.7 349.3,125.1 357.0,127.7 364.8,129.8 372.5,131.7 380.3,133.5 388.1,135.1 395.8,136.8 403.6,138.5 411.3,140.3 419.1,142.2 426.9,144.3 434.6,146.5 442.4,148.9 450.1,151.5 457.9,154.2 465.7,157.0 473.4,160.0 481.2,163.1 489.0,166.2 496.7,169.3 504.5,172.4 512.2,175.5 520.0,178.4 520.0,124.4 512.2,122.6 504.5,120.7 496.7,118.8 489.0,116.9 481.2,115.0 473.4,113.2 465.7,111.6 457.9,110.1 450.1,108.8 442.4,107.7 434.6,106.8 426.9,106.1 419.1,105.7 411.3,105.5 403.6,105.4 395.8,105.6 388.1,106.0 380.3,106.5 372.5,107.1 364.8,107.8 357.0,108.6 349.3,109.5 341.5,110.7 333.7,114.8" fill="#EDB0BA"/>
+  <line x1="333.7" y1="0" x2="333.7" y2="300" stroke="#0A0A0A" stroke-width="1" stroke-dasharray="2 3"/>
+  <polyline points="0.0,123.8 7.8,98.1 15.5,84.2 23.3,96.0 31.0,103.8 38.8,114.0 46.6,111.0 54.3,116.6 62.1,110.6 69.9,131.6 77.6,104.4 85.4,101.2 93.1,87.1 100.9,84.8 108.7,85.6 116.4,79.6 124.2,77.0 131.9,93.3 139.7,110.8 147.5,121.2 155.2,151.5 163.0,182.7 170.7,185.1 178.5,198.9 186.3,219.3 194.0,217.1 201.8,208.5 209.6,207.5 217.3,207.5 225.1,190.5 232.8,172.1 240.6,175.5 248.4,186.5 256.1,185.0 263.9,183.6 271.6,194.9 279.4,191.9 287.2,181.3 294.9,182.3 302.7,181.5 310.4,160.3 318.2,140.2 326.0,111.9 333.7,114.8" fill="none" stroke="#0A0A0A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="333.7,114.8 341.5,116.2 349.3,117.3 357.0,118.1 364.8,118.8 372.5,119.4 380.3,120.0 388.1,120.6 395.8,121.2 403.6,122.0 411.3,122.9 419.1,124.0 426.9,125.2 434.6,126.7 442.4,128.3 450.1,130.1 457.9,132.2 465.7,134.3 473.4,136.6 481.2,139.0 489.0,141.5 496.7,144.0 504.5,146.6 512.2,149.0 520.0,151.4" fill="none" stroke="#C8102E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="333.7" cy="114.8" r="3.5" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="2"/>
+</svg>
+</div>
+<div class="strip"><div><span class="label">Formato</span><b>Quarto + Python</b></div><div><span class="label">Licencia</span><b>CC BY-NC-SA 4.0</b></div><div><span class="label">Código</span><b>MIT</b></div><div><span class="label">Lectura</span><b>Libre en línea</b></div></div>
+</div></body></html>

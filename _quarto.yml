@@ -4,6 +4,7 @@ project:
   execute-dir: project
   resources:
     - styles/fonts/web/
+    - styles/social-card.png
 
 lang: es
 
@@ -20,6 +21,13 @@ book:
   repo-url: https://github.com/RenatoVassallo/MacroeconometricsBook
   repo-branch: main
   repo-actions: [source, issue]
+  # Tarjeta social (1200 x 630): styles/design/tarjeta-social.html la define y
+  # scripts/tarjeta_social.py la convierte en PNG.
+  site-url: https://renatovassallo.github.io/MacroeconometricsBook/
+  image: styles/social-card.png
+  open-graph: true
+  twitter-card:
+    card-style: summary_large_image
   search: true
   reader-mode: false
   sidebar:
@@ -82,7 +90,7 @@ format:
       - cosmo
       - styles/book.scss
     css: styles/fonts.css
-    highlight-style: styles/warmfolio.theme
+    highlight-style: styles/instrument.theme
     toc: true
     toc-depth: 3
     number-depth: 2
@@ -101,7 +109,7 @@ format:
     pdf-engine: lualatex
     documentclass: scrbook
     classoption:
-      - fontsize=10.5pt
+      - fontsize=10pt
       - numbers=noenddot
       - twoside
     geometry:
@@ -115,8 +123,8 @@ format:
       - marginparsep=0.3in
       - headsep=0.3in
       - footskip=0.55in
-    linestretch: 1.05
-    mainfont: EBGaramond
+    linestretch: 1.07
+    mainfont: IBMPlexSerif
     mainfontoptions:
       - Path=styles/fonts/
       - Extension=.ttf
@@ -124,7 +132,7 @@ format:
       - ItalicFont=*-Italic
       - BoldFont=*-SemiBold
       - BoldItalicFont=*-SemiBoldItalic
-    sansfont: SourceSans3
+    sansfont: IBMPlexSans
     sansfontoptions:
       - Path=styles/fonts/
       - Extension=.ttf
@@ -132,17 +140,21 @@ format:
       - ItalicFont=*-Italic
       - BoldFont=*-SemiBold
       - BoldItalicFont=*-SemiBoldItalic
-    monofont: JetBrainsMono
+    monofont: IBMPlexMono
     monofontoptions:
       - Path=styles/fonts/
       - Extension=.ttf
       - UprightFont=*-Regular
       - ItalicFont=*-Italic
       - BoldFont=*-SemiBold
-      - Scale=0.78
-    mathfont: Garamond-Math.otf
+      - Scale=0.82
+    mathfont: STIXTwoMath-Regular.otf
     mathfontoptions:
       - Path=styles/fonts/
+    # bidi=basic (lo que Quarto pone en LuaTeX) se cae con los rótulos con
+    # tracking; el libro no necesita bidireccionalidad. Véase styles/book.tex.
+    babeloptions:
+      - bidi=default
     include-in-header: styles/book.tex
     fig-format: pdf
     code-overflow: wrap

@@ -1,4 +1,4 @@
-"""Single visual system for every figure in the book (Warm Folio)."""
+"""Single visual system for every figure in the book (Instrument)."""
 
 from __future__ import annotations
 
@@ -10,39 +10,40 @@ import matplotlib.font_manager as fm
 import matplotlib.pyplot as plt
 
 # --------------------------------------------------------------------------
-# Palette. The values come from styles/design/tokens.json; when they change
-# there they must change here, in styles/book.scss and in styles/book.tex.
+# Palette (Instrument). The values come from styles/design/tokens.json, which
+# mirrors the personal site's assets/css/tokens.css; when they change there
+# they must change here, in styles/book.scss and in styles/book.tex.
 # --------------------------------------------------------------------------
 PALETTE = {
-    "ink": "#2A231D",
-    "muted": "#6B5F52",
-    "paper": "#FDFBF7",
-    "surface": "#F7EDE5",
-    "surface_strong": "#F0E0D6",
-    "rule": "#DED0C4",
-    "grid": "#E7DAD0",
-    "accent": "#B0472A",
-    "accent_dark": "#8E3620",
-    "olive": "#4E6E38",
-    "steel": "#3D647F",
+    "ink": "#0A0A0A",
+    "muted": "#5A5A5A",
+    "paper": "#FFFFFF",
+    "surface": "#F7F7F7",
+    "surface_strong": "#E3E3E3",
+    "rule": "#D0D0D0",
+    "grid": "#E3E3E3",
+    "accent": "#C8102E",
+    "accent_dark": "#990F2B",
+    "olive": "#2E8B62",
+    "steel": "#1F5FA8",
     # series
-    "observed": ["#2A231D", "#6B5F52", "#9A9086"],
-    "estimate": ["#B0472A", "#8E3620"],
-    "realized": "#1F3D5C",
-    # bands: 0 = outermost, 3 = innermost
-    "bands": ["#F4DCD1", "#E6BCA8", "#D4907A", "#BF6244"],
-    "shocks": ["#2A231D", "#3D647F", "#B0472A", "#5A7D43", "#9A7B2E", "#C9A98A"],
+    "observed": ["#0A0A0A", "#4A4F57", "#8C8C8C"],
+    "estimate": ["#C8102E", "#990F2B"],
+    "realized": "#1F5FA8",
+    # bands: 0 = outermost, 3 = innermost (cherry over white at 10/20/33/48 %)
+    "bands": ["#FAE7EA", "#F4CFD5", "#EDB0BA", "#E58C9B"],
+    "shocks": ["#0A0A0A", "#1F5FA8", "#C8102E", "#BE8C1F", "#2E8B62", "#8C8C8C"],
     "shock_linestyle": ["-", "--", "-.", ":", (0, (6, 2)), "-"],
     "shock_marker": ["o", "s", "^", "D", "v", "o"],
-    # Fills for stacked charts (historical decomposition, FEVD). In a stacked
-    # chart colour is the only thing separating one series from another, and
-    # the design system's shock palette fails the colour-blindness check when
-    # two fills touch; this one passes. See styles/design/NOTAS-IMPLEMENTACION.md.
-    "fills": ["#2F7CA8", "#C4522A", "#BE8C1F", "#2E8B62", "#8E5AA6", "#9A9086"],
-    "diverging": ["#8E3620", "#C06A4A", "#E2AC93", "#F0E0D6",
-                  "#9DB6C6", "#5B87A3", "#23435A"],
-    # Sombreados neutros: el de pronóstico no debe confundirse con las bandas.
-    "episodes": {"recession": "#E7E3DD", "forecast": "#F1EFEB"},
+    # Fills for stacked charts (historical decomposition, FEVD): validated
+    # with the dataviz palette checks (adjacent pairs, protan/deutan), with
+    # white separators and a legend as the second signal.
+    "fills": ["#1F5FA8", "#C8102E", "#BE8C1F", "#2E8B62", "#7A5BA8", "#8C8C8C"],
+    "diverging": ["#990F2B", "#BD6A6D", "#D7AFAE", "#E6E6E6",
+                  "#ACBDD2", "#678AB7", "#1B5499"],
+    # Sombreados neutros: recesión en gris, ventana de pronóstico en el lavado
+    # azul del sitio (la voz del "nowcast").
+    "episodes": {"recession": "#EBEBEB", "forecast": "#EAF1FA"},
 }
 
 _APPLIED = False
@@ -75,7 +76,7 @@ def _register_fonts(root: Path) -> None:
     if not folder.exists():
         warnings.warn(f"Fonts not found in {folder}.")
         return
-    for file in sorted(folder.glob("*.ttf")):
+    for file in sorted(list(folder.glob("*.ttf")) + list(folder.glob("*.otf"))):
         try:
             fm.fontManager.addfont(str(file))
         except Exception as exc:  # pragma: no cover
@@ -130,10 +131,10 @@ def use_style(force: bool = False) -> None:
         plt.style.use(str(sheet))
     else:  # pragma: no cover
         warnings.warn(f"{sheet} not found; figures will use matplotlib defaults.")
-    if "Source Sans 3" not in {f.name for f in fm.fontManager.ttflist}:
-        warnings.warn("Source Sans 3 is not registered; matplotlib will substitute a font.")
+    if "IBM Plex Sans" not in {f.name for f in fm.fontManager.ttflist}:
+        warnings.warn("IBM Plex Sans is not registered; matplotlib will substitute a font.")
     mpl.colormaps.register(
-        mpl.colors.LinearSegmentedColormap.from_list("warmfolio_div", PALETTE["diverging"]),
+        mpl.colors.LinearSegmentedColormap.from_list("instrument_div", PALETTE["diverging"]),
         force=True,
     )
     patch_macropy()

@@ -1,534 +1,539 @@
 /*-- scss:defaults --*/
-$font-serif:      "EB Garamond", Georgia, "Times New Roman", serif;
-$font-family-sans-serif: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif !default;
-$font-family-monospace:  "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace !default;
-$font-family-base: $font-serif !default;
-$headings-font-family: $font-family-sans-serif !default;
-$font-size-base: 1.0625rem !default;
-$line-height-base: 1.62 !default;
-$headings-font-weight: 600 !default;
-$h1-font-size: 2.75rem !default;
-$h2-font-size: 1.6875rem !default;
-$h3-font-size: 1.25rem !default;
-$h4-font-size: 1.0625rem !default;
+/* Instrument: tokens del sitio (assets/css/tokens.css), paleta clara. */
+$ink:          #0A0A0A;
+$muted:        #5A5A5A;
+$canvas:       #F2F2F2;
+$surface:      #FFFFFF;
+$surface-2:    #F7F7F7;
+$rule:         #D0D0D0;
+$rule-strong:  #858585;
+$accent:       #C8102E;
+$accent-ink:   #990F2B;
+$on-accent:    #FFFFFF;
+$accent-wash:  #FBEDEF;
+$support:      #1F5FA8;
+$support-ink:  #1B5499;
+$support-wash: #EAF1FA;
+$code-bg:      #F7F7F7;
+$code-fg:      #0A0A0A;
+$code-rule:    #D0D0D0;
+$hair:         1px;
 
-$ink:          #2A231D;
-$ink-muted:    #6B5F52;
-$paper:        #FDFBF7;
-$surface:      #F7EDE5;
-$surface-2:    #F0E0D6;
-$surface-code: #FBF6F1;
-$rule:         #DED0C4;
-$rule-soft:    #E7DAD0;
-$accent:       #B0472A;
-$accent-dark:  #8E3620;
-$olive:        #4E6E38;
-$steel:        #3D647F;
+$font-sans: "IBM Plex Sans", "Helvetica Neue", Arial, system-ui, sans-serif;
+$font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+$font-body: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+$size-body: 1.0625rem;
+$lh-body: 1.55;
+
+$font-family-sans-serif: $font-sans !default;
+$font-family-monospace:  $font-mono !default;
+$font-family-base: $font-body !default;
+$headings-font-family: $font-sans !default;
+$font-size-base: $size-body !default;
+$line-height-base: $lh-body !default;
+$headings-font-weight: 600 !default;
+$h1-font-size: 2.6rem !default;
+$h2-font-size: 1.75rem !default;
+$h3-font-size: 1.3rem !default;
+$h4-font-size: 1rem !default;
 
 $body-color: $ink !default;
-$body-bg: $paper !default;
+$body-bg: $canvas !default;
 $primary: $accent !default;
-$link-color: $accent !default;
-$link-hover-color: $accent-dark !default;
+$link-color: $accent-ink !default;
+$link-hover-color: $accent-ink !default;
 $border-color: $rule !default;
 $table-border-color: $rule !default;
-$code-color: $accent-dark !default;
-$code-bg: #F4EAE2 !default;
-$code-block-bg: $surface-code !default;
+$code-color: $ink !default;
+$code-bg: $surface-2 !default;
+$code-block-bg: $code-bg !default;
 $code-block-border-left: false !default;
-$blockquote-footer-color: $ink-muted !default;
+$blockquote-footer-color: $muted !default;
+$border-radius: 0 !default;
+$border-radius-sm: 0 !default;
+$border-radius-lg: 0 !default;
+$btn-border-radius: 0 !default;
+$input-border-radius: 0 !default;
 
 $grid-sidebar-width: 270px !default;
-$grid-body-width: 875px !default;
+$grid-body-width: 900px !default;
 $grid-margin-width: 240px !default;
 $grid-column-gutter-width: 1.6rem !default;
 
-$toc-color: $ink-muted !default;
+$toc-color: $muted !default;
 $toc-active-border: $accent !default;
 $toc-font-size: 0.8125rem !default;
 
 /*-- scss:rules --*/
 /* =====================================================================
-   Warm Folio - reglas HTML. Valores de styles/design/tokens.json.
-   Estructura: tipografía, navegación, bloques, código, figuras, tablas,
-   componentes de capítulo.
+   Instrument - reglas HTML del libro. Valores de styles/design/tokens.json
+   (los mismos de assets/css/tokens.css del sitio personal).
+   Lienzo gris, módulos blancos que se tocan por filetes de 1 px; la tinta
+   lleva la estructura, el cereza marca acción y énfasis, el azul anota
+   (etiquetas, números de figura, rótulos). Esquinas rectas, sin sombras.
    ===================================================================== */
+
+/* rótulo: la voz de anotación del sitio, mono en versalitas tracked */
+@mixin label($color: $muted) {
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: $color;
+}
 
 /* ---------- Tipografía general ---------- */
 body {
-  font-family: $font-serif;
-  font-size: 1.0625rem;
-  line-height: 1.62;
+  font-family: $font-body;
+  font-size: $size-body;
+  line-height: $lh-body;
   color: $ink;
-  background-color: $paper;
+  background-color: $canvas;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
+p, li { max-width: 72ch; }
+p { text-wrap: pretty; }
 
-p, li { max-width: 85ch; }
+/* la columna de lectura es un módulo blanco sobre el lienzo */
+#quarto-content > main.content, main#quarto-document-content {
+  background: $surface;
+  border: $hair solid $rule;
+  padding: 1.6rem 2.2rem 2.6rem 2.2rem;
+}
+.quarto-title-block { margin-bottom: 1.6rem; }
 
-h1, h2, h3, h4, h5, h6 { color: $ink; letter-spacing: -0.005em; }
+h1, h2, h3, h4, h5, h6 {
+  font-family: $font-sans;
+  color: $ink;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
 
 h1.title, .quarto-title h1.title {
-  font-family: $font-serif;
-  font-size: 2.75rem;
-  line-height: 1.12;
+  font-size: 2.6rem;
+  line-height: 1.06;
   font-weight: 600;
-  letter-spacing: -0.012em;
-  margin-bottom: 0.6rem;
+  letter-spacing: -0.03em;
+  margin-top: 0;
+  margin-bottom: 0.8rem;
 }
+.quarto-title-meta-heading, .quarto-title-meta-heading.quarto-title-meta-heading {
+  @include label($support-ink);
+  opacity: 1;
+}
+.quarto-title-meta-contents { font-family: $font-sans; font-size: 0.9375rem; }
+.quarto-title-meta { margin-top: 1rem; }
 
 .quarto-title .chapter-number {
+  @include label($support-ink);
   display: block;
-  font-family: $font-family-sans-serif;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: $accent;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.3rem;
 }
+.quarto-title h1.title .chapter-number { margin-bottom: 0.6rem; }
 .quarto-title .chapter-number::before { content: "Capítulo "; }
 .quarto-title .chapter-title { display: block; }
 
 h2 {
   border-bottom: none;
-  font-size: 1.6875rem;
-  line-height: 1.22;
+  border-top: $hair solid $rule;
+  font-size: 1.75rem;
+  letter-spacing: -0.015em;
   margin-top: 2.6rem;
-  margin-bottom: 0.9rem;
-  padding-bottom: 0.55rem;
-  position: relative;
+  margin-bottom: 0.8rem;
+  padding-top: 1rem;
+  padding-bottom: 0;
 }
-h2::after {
-  content: "";
-  position: absolute;
-  left: 0; bottom: 0;
-  width: 56px; height: 2px;
-  background: $ink;
-}
-.header-section-number { color: $ink; font-weight: 600; }
-h3 { font-size: 1.25rem; margin-top: 1.9rem; margin-bottom: 0.6rem; }
+.header-section-number { color: $muted; font-weight: 500; margin-right: 0.15em; }
+h2 .header-section-number { font-family: $font-mono; font-size: 0.85em; }
+h3 { font-size: 1.3rem; margin-top: 2rem; margin-bottom: 0.6rem; }
 h4 {
-  font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: 1rem;
+  font-weight: 600;
   margin-top: 1.5rem;
   margin-bottom: 0.4rem;
 }
 
 a { text-decoration: none; }
-#quarto-document-content p a:not(.quarto-xref):not(.no-underline) {
+#quarto-document-content p a:not(.quarto-xref):not(.no-underline),
+#quarto-document-content li a:not(.quarto-xref):not(.no-underline):not(.nav-link) {
+  color: $accent-ink;
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-  text-decoration-color: rgba(176, 71, 42, 0.35);
+  text-underline-offset: 0.2em;
+  text-decoration-color: rgba(153, 15, 43, 0.5);
 }
-a:hover { color: $accent-dark; text-decoration: underline; }
+a:hover { color: $accent-ink; text-decoration: underline; text-decoration-color: currentColor; }
+a.quarto-xref { color: $ink; border-bottom: $hair solid $rule-strong; }
+a.quarto-xref:hover { color: $accent-ink; border-bottom-color: currentColor; text-decoration: none; }
+::selection { background: $accent; color: $on-accent; }
+:focus-visible { outline: 2px solid $accent-ink; outline-offset: 2px; }
 
 /* ---------- Navegación, barra lateral, índice ---------- */
 .sidebar, #quarto-sidebar, #quarto-margin-sidebar, .sidebar-navigation,
 #TOC, .navbar, .nav-page, .quarto-secondary-nav, footer.footer {
-  font-family: $font-family-sans-serif;
+  font-family: $font-sans;
 }
+#quarto-sidebar, .sidebar.sidebar-navigation { background: $canvas; }
 .sidebar-navigation .sidebar-item-container { font-size: 0.875rem; }
-.sidebar nav[role="doc-toc"] > h2, .sidebar-title, #toc-title {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: $ink-muted;
+.sidebar nav[role="doc-toc"] > h2, #toc-title {
+  @include label($muted);
+  margin-bottom: 0.6rem;
 }
-.navbar-brand, .sidebar-title a { font-family: $font-serif; font-weight: 600; }
-.nav-page a { font-size: 0.875rem; }
+.sidebar-title a, .navbar-brand { font-family: $font-sans; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; color: $ink; line-height: 1.25; }
+.sidebar nav[role="doc-toc"] ul > li > a.active { color: $ink; border-left-color: $accent; font-weight: 500; }
+.sidebar-navigation .chapter-number { font-family: $font-mono; font-size: 0.75rem; color: $muted; }
+.nav-page a { font-size: 0.875rem; color: $ink; }
+.nav-page .nav-page-text { color: $ink; }
+.nav-page a:hover .nav-page-text { color: $accent-ink; }
+.quarto-secondary-nav { background: $surface; border-bottom: $hair solid $rule; }
+footer.footer, .nav-footer {
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: $muted;
+  border-top: $hair solid $rule;
+}
+#quarto-search .aa-Form, .aa-Form { border-radius: 0 !important; border-color: $rule-strong !important; }
 
 /* ---------- Bloques numerados (entornos de teorema de Quarto) ---------- */
 .theorem, .definition, .conjecture, .example, .exercise, .proposition,
 .intuicion, .cuidado, .algoritmo {
   margin: 1.6rem 0;
 }
-
 .theorem-title, .proof-title {
+  @include label($ink);
   display: block;
-  font-family: $font-family-sans-serif;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  margin-bottom: 0.35rem;
-  color: $ink;
+  margin-bottom: 0.45rem;
 }
-.theorem-title strong { font-weight: 700; }
+.theorem-title strong { font-weight: 500; }
 .theorem p:last-child, .theorem-content p:last-child { margin-bottom: 0; }
 
-/* Supuesto: el bloque más fuerte. */
+/* Supuesto: el bloque más fuerte; cereza, lavado y barra */
 .theorem.conjecture {
-  background: $surface-2;
-  border: 1px solid #DCC4B5;
-  border-left: 4px solid $accent;
-  padding: 0.85rem 1.1rem;
+  background: $accent-wash;
+  border: $hair solid $rule;
+  border-left: 3px solid $accent;
+  padding: 0.9rem 1.1rem;
 }
-.theorem.conjecture .theorem-title { color: $accent-dark; }
+.theorem.conjecture .theorem-title { color: $accent-ink; }
 
-/* Definición */
+/* Definición: módulo tranquilo */
 .theorem.definition {
-  background: $surface;
-  border: 1px solid #E0D0C2;
-  padding: 0.85rem 1.1rem;
+  background: $surface-2;
+  border: $hair solid $rule;
+  padding: 0.9rem 1.1rem;
 }
 
-/* Resultado (teorema, proposición, lema, corolario) */
+/* Resultado (teorema, proposición, lema, corolario): sólo filetes de tinta */
 .theorem:not(.definition):not(.conjecture):not(.example):not(.exercise) {
-  border-top: 2.5px solid $ink;
-  border-bottom: 1px solid $ink;
+  border-top: 2px solid $ink;
+  border-bottom: $hair solid $ink;
   padding: 0.75rem 0;
 }
 .theorem:not(.definition):not(.conjecture):not(.example):not(.exercise) > p { font-style: italic; }
 .theorem:not(.definition):not(.conjecture):not(.example):not(.exercise) .theorem-title { font-style: normal; }
 
-/* Ejemplo / aplicación empírica */
+/* Ejemplo / aplicación empírica: placa blanca, rótulo azul con marca */
 .theorem.example {
-  background: #FFFFFF;
-  border: 1px solid #CFC2B6;
-  padding: 0.85rem 1.1rem;
+  background: $surface;
+  border: $hair solid $rule-strong;
+  padding: 0.9rem 1.1rem;
 }
-.theorem.example .theorem-title { color: $steel; }
+.theorem.example .theorem-title { color: $support-ink; }
 .theorem.example .theorem-title::before {
   content: "";
   display: inline-block;
   width: 8px; height: 8px;
-  background: $steel;
+  background: $support;
   margin-right: 0.5rem;
-  vertical-align: 0.02em;
+  vertical-align: 0.05em;
 }
 
-/* Ejercicio */
+/* Ejercicio: filete arriba, rótulo apagado; los ejercicios se encadenan */
 .theorem.exercise {
-  border-top: 1px solid $rule;
-  border-bottom: 1px solid $rule;
-  padding: 0.8rem 0;
+  border-top: $hair solid $rule;
+  padding: 0.8rem 0 0.4rem 0;
+  margin: 1.2rem 0 0.6rem 0;
 }
-.theorem.exercise .theorem-title {
-  font-family: $font-family-monospace;
-  font-size: 0.6875rem;
-  color: $ink-muted;
-}
+section.level2 > .theorem.exercise:last-of-type { border-bottom: $hair solid $rule; padding-bottom: 0.8rem; }
+.theorem.exercise .theorem-title { color: $muted; }
 
 /* ---------- Bloques sin numeración (filters/blocks.lua) ---------- */
-.intuicion, .cuidado, .pregunta, .datos-usados, .ideas-clave {
-  padding: 0.2rem 0 0.2rem 0;
-}
-.intuicion::before, .cuidado::before, .pregunta::before,
-.datos-usados::before {
+.intuicion, .cuidado, .pregunta, .datos-usados, .ideas-clave { padding: 0.2rem 0; }
+.intuicion::before, .cuidado::before, .pregunta::before, .datos-usados::before {
+  @include label($muted);
   display: block;
-  font-family: $font-family-sans-serif;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.45rem;
 }
 .intuicion {
-  border-left: 2px dotted $olive;
-  padding: 0.5rem 0 0.5rem 0.95rem;
+  border-left: 2px dotted $support;
+  padding: 0.5rem 0 0.5rem 1rem;
 }
-.intuicion::before { content: "Intuición"; color: $olive; }
+.intuicion::before { content: "Intuición"; color: $support-ink; }
 .cuidado {
-  border-top: 1px solid $accent-dark;
-  border-left: 4px double $accent-dark;
-  padding: 0.65rem 0 0.5rem 0.95rem;
+  border-top: $hair solid $accent;
+  border-left: 3px solid $accent;
+  padding: 0.65rem 0 0.5rem 1rem;
 }
-.cuidado::before { content: "Cuidado"; color: $accent-dark; }
+.cuidado::before { content: "Cuidado"; color: $accent-ink; }
 
 /* Solución plegable */
-details.solucion {
-  margin: 0.5rem 0 1.4rem 0;
-  font-size: 0.9375rem;
-}
+details.solucion { margin: 0.5rem 0 1.4rem 0; font-size: 0.9375rem; }
 details.solucion > summary {
+  @include label($accent-ink);
   cursor: pointer;
-  font-family: $font-family-sans-serif;
-  font-size: 0.78125rem;
-  font-weight: 600;
-  color: $accent;
   list-style: none;
 }
 details.solucion > summary::-webkit-details-marker { display: none; }
-details.solucion > summary::before { content: "▸ "; }
-details.solucion[open] > summary::before { content: "▾ "; }
+details.solucion > summary::before { content: "+ "; }
+details.solucion[open] > summary::before { content: "\2212\00a0"; }
 details.solucion .solucion-cuerpo { padding-top: 0.5rem; }
 
 /* ---------- Algoritmo (flotante propio de Quarto) ---------- */
 .quarto-float-alg {
-  background: $surface-code;
-  border: 1px solid $rule-soft;
-  border-left: 3px double $ink-muted;
-  padding: 0.85rem 1.1rem;
+  background: $surface;
+  border: $hair solid $rule-strong;
+  padding: 0.9rem 1.1rem;
   margin: 1.6rem 0;
 }
 .quarto-float-alg > figcaption {
-  font-family: $font-family-sans-serif;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: $ink;
-  margin-bottom: 0.5rem;
+  @include label($support-ink);
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.45rem;
+  border-bottom: $hair solid $rule;
 }
-/* Quarto centra el contenido de los flotantes; en un algoritmo estorba. */
 .quarto-float-alg, .quarto-float-alg > div, .quarto-float-alg p,
 .quarto-float-alg li, .quarto-float-alg ol, div[id^="alg-"] { text-align: left; }
-.quarto-float-alg ol { padding-left: 1.5rem; }
+.quarto-float-alg ol { padding-left: 1.7rem; }
 .quarto-float-alg ol > li { margin-bottom: 0.65rem; }
 .quarto-float-alg ol > li:last-child { margin-bottom: 0.15rem; }
 .quarto-float-alg mjx-container[display="true"] { margin: 0.65rem 0 !important; }
 .quarto-float-alg p { margin-bottom: 0.5rem; }
-.quarto-float-alg ol li::marker {
-  font-family: $font-family-monospace;
-  font-size: 0.75rem;
-  color: $accent;
-}
+.quarto-float-alg ol li::marker { font-family: $font-mono; font-size: 0.8rem; color: $muted; }
 .quarto-float-alg p:last-child, .quarto-float-alg ol:last-child { margin-bottom: 0; }
 
 /* ---------- Código ---------- */
-code, pre, .sourceCode { font-family: $font-family-monospace; }
-p code, li code, td code {
-  font-size: 0.78em;
-  background: #F4EAE2;
-  border: 1px solid $rule-soft;
-  padding: 0.05em 0.3em;
+code, pre, .sourceCode { font-family: $font-mono; }
+p code, li code, td code, figcaption code {
+  font-size: 0.86em;
+  background: $surface-2;
+  border: $hair solid $rule;
+  padding: 0.06em 0.32em;
   border-radius: 0;
+  color: $ink;
+  overflow-wrap: anywhere;
 }
 div.sourceCode {
-  background: $surface-code;
-  border: 1px solid $rule-soft;
+  background: $code-bg;
+  border: $hair solid $code-rule;
   border-radius: 0;
-  padding: 0.65rem 0.85rem;
-  margin: 1.1rem 0;
+  padding: 0.75rem 0.9rem;
+  margin: 1.2rem 0;
 }
-/* 12 px de JetBrains Mono junto a 17 px de EB Garamond: la mono tiene una
-   altura de x mucho mayor, así que al mismo tamaño nominal se ve más grande. */
-pre.sourceCode code { font-size: 0.75rem; line-height: 1.6; }
+pre.sourceCode code { font-size: 0.8rem; line-height: 1.6; color: $code-fg; }
 pre.sourceCode code span { white-space: pre-wrap; }
+.code-copy-button { border-radius: 0; }
+.code-copy-button > .bi::before { filter: grayscale(1); }
 .cell-output pre {
   background: transparent;
-  border-left: 2px solid $rule;
+  border-left: 2px solid $rule-strong;
   border-radius: 0;
-  color: #4A423B;
-  font-size: 0.75rem;
+  color: $muted;
+  font-size: 0.8rem;
   padding: 0.3rem 0 0.3rem 0.8rem;
-  margin-top: -0.4rem;
+  margin-top: -0.5rem;
 }
 
-/* Pestañas de código */
-.panel-tabset .nav-tabs { border-bottom: 1px solid $rule-soft; gap: 0.15rem; }
+/* Pestañas de código: como las fichas del sitio */
+.panel-tabset .nav-tabs { border-bottom: $hair solid $rule; gap: 0.3rem; }
 .panel-tabset .nav-tabs .nav-link {
-  font-family: $font-family-sans-serif;
-  font-size: 0.8125rem;
-  color: $ink-muted;
-  border: 1px solid transparent;
+  @include label($muted);
+  border: $hair solid transparent;
   border-radius: 0;
-  padding: 0.35rem 0.75rem;
+  padding: 0.4rem 0.7rem;
 }
-.panel-tabset .nav-tabs .nav-link.active {
+.panel-tabset .nav-tabs .nav-link.active, .panel-tabset .nav-tabs .nav-item.show .nav-link,
+.panel-tabset .nav-tabs .nav-link.active:hover {
   color: $ink;
-  font-weight: 600;
-  background: $surface-code;
-  border-color: $rule-soft $rule-soft $surface-code;
+  background: $surface;
+  border-color: $rule $rule $surface;
 }
-.panel-tabset .tab-content { padding-top: 0.4rem; }
-.panel-tabset .tab-content div.sourceCode { border-top: none; margin-top: 0; }
+.panel-tabset .tab-content { padding-top: 0.5rem; }
+.panel-tabset .tab-content div.sourceCode { margin-top: 0; }
 
 /* ---------- Figuras y tablas ---------- */
 figure { margin: 1.8rem 0; }
-figure img, .cell-output-display img, .cell-output-display svg {
-  background: #FFFFFF;
-  max-width: 100%;
+/* placa: marco de filete, la figura sobre blanco, la leyenda en la base.
+   Quarto envuelve <figure> en un div .quarto-figure cuando hay etiqueta;
+   el marco va en el envoltorio exterior, sea cual sea. */
+div.quarto-figure:has(> figure.quarto-float-fig), figure.quarto-float-fig:not(div.quarto-figure > figure) {
+  border: $hair solid $rule;
+  background: $surface;
+  padding: 0.9rem 0.9rem 0 0.9rem;
 }
-/* En la web las figuras se dibujan a 7 in (672 px) y ocupan la columna; en el
-   PDF se vuelven a dibujar a 4.5 in. En los dos casos la letra de la figura
-   sale a 8.5 pt, algo por debajo de la del texto. */
+div.quarto-figure > figure.quarto-float-fig { margin: 0; }
+figure img, .cell-output-display img, .cell-output-display svg { background: $surface; max-width: 100%; }
 .cell-output-display > img, .cell-output-display > svg,
-.quarto-figure img, figure > p > img {
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-}
+.quarto-figure img, figure > p > img { width: 100%; max-width: 100%; height: auto; }
 figcaption, .figure-caption, .quarto-float-caption {
-  font-family: $font-family-sans-serif;
-  font-size: 0.78125rem;
-  line-height: 1.52;
-  color: $ink-muted;
+  font-family: $font-sans;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: $muted;
   text-align: left;
+  margin: 0.6rem -0.9rem 0 -0.9rem;
+  padding: 0.55rem 0.9rem 0.7rem 0.9rem;
+  border-top: $hair solid $rule;
 }
-figcaption strong, .quarto-float-caption strong { color: $ink; }
-.fuente {
-  font-family: $font-family-sans-serif;
-  font-size: 0.75rem;
-  color: $ink-muted;
-  margin-top: -0.9rem;
+figcaption .float-label, .quarto-float-caption .float-label {
+  @include label($support-ink);
+  font-size: 0.72rem;
+  margin-right: 0.5rem;
 }
+.quarto-float-tbl > figcaption { border-top: none; border-bottom: $hair solid $rule; margin: 0; padding: 0.55rem 0 0.6rem 0; }
+.fuente { font-family: $font-sans; font-size: 0.75rem; color: $muted; margin-top: -0.9rem; }
 
 table {
-  font-family: $font-family-sans-serif;
+  font-family: $font-sans;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   border-collapse: collapse;
 }
-table > thead { border-top: 1.6px solid $ink; border-bottom: 0.8px solid $ink; }
-table > tbody { border-bottom: 1.6px solid $ink; }
-table > tbody > tr { border-bottom: 0.4px solid #E0D2C6; }
+table > thead { border-top: $hair solid $rule-strong; border-bottom: $hair solid $rule; background: $surface-2; }
+table > thead th {
+  @include label($muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+table > tbody { border-bottom: $hair solid $rule-strong; }
+table > tbody > tr { border-bottom: $hair solid $rule; }
 table > tbody > tr:last-child { border-bottom: none; }
-th, td { padding: 0.35rem 0.7rem; }
-th { font-weight: 600; }
-
-/* Las tablas que salen de una celda de código (pandas) siguen la misma regla:
-   filetes arriba y abajo, sin franjas de color. */
+th, td { padding: 0.4rem 0.75rem; }
 .cell-output-display table tbody tr,
 .cell-output-display table tbody tr:nth-child(odd) { background: transparent; }
 .cell-output-display table { font-size: 0.8125rem; }
+.cell-output-display table td { font-family: $font-mono; font-size: 0.78rem; }
 
 /* ---------- Notas al margen y notas al pie ---------- */
 .column-margin, .margin-aside {
-  font-family: $font-family-sans-serif;
-  font-size: 0.75rem;
+  font-family: $font-sans;
+  font-size: 0.78rem;
   line-height: 1.55;
-  color: $ink-muted;
-  border-top: 1px solid $rule;
-  padding-top: 0.4rem;
+  color: $muted;
+  border-top: $hair solid $support;
+  padding-top: 0.45rem;
 }
 .column-margin strong { color: $ink; }
-#footnotes, .footnotes {
-  border-top: 1px solid $rule;
-  padding-top: 0.8rem;
-  font-size: 0.9375rem;
-}
+#footnotes, .footnotes { border-top: $hair solid $rule; padding-top: 0.8rem; font-size: 0.9375rem; }
 
 /* Citas con vista previa */
 .tippy-box, .citation-hover, .footnote-hover {
-  font-family: $font-family-sans-serif;
-  font-size: 0.78125rem;
-  background: #FFFFFF;
+  font-family: $font-sans;
+  font-size: 0.8125rem;
+  background: $surface;
   color: $ink;
-  border: 1px solid $rule;
+  border: $hair solid $rule-strong;
   border-radius: 0;
-  box-shadow: 0 2px 12px rgba(42, 35, 29, 0.12);
+  box-shadow: none;
 }
-
-/* Bibliografía */
 .csl-entry { font-size: 0.9375rem; margin-bottom: 0.65rem; }
 
 /* ---------- Componentes de apertura y cierre de capítulo ---------- */
 .pregunta {
-  border-left: 4px solid $accent;
-  padding: 0.35rem 0 0.35rem 1.1rem;
+  background: $surface-2;
+  border: $hair solid $rule;
+  border-left: 3px solid $ink;
+  padding: 0.8rem 1.1rem 0.9rem 1.1rem;
   margin: 1.4rem 0 1.8rem 0;
 }
-.pregunta::before { content: "La pregunta económica"; color: $accent-dark; }
+.pregunta::before { content: "La pregunta económica"; color: $support-ink; }
 .pregunta p {
-  font-size: 1.4375rem;
-  line-height: 1.48;
+  font-family: $font-sans;
+  font-size: 1.3rem;
+  line-height: 1.38;
+  letter-spacing: -0.01em;
   margin-bottom: 0;
 }
 
 .aprendizajes { margin: 1.6rem 0; }
 .aprendizajes::before {
+  @include label($support-ink);
   content: "Qué vas a aprender";
   display: block;
-  font-family: $font-family-sans-serif;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: $ink;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
 }
 .aprendizajes ol { list-style: none; padding-left: 0; counter-reset: aprende; }
 .aprendizajes ol > li {
   counter-increment: aprende;
-  border-top: 1px solid $rule-soft;
-  padding: 0.55rem 0 0.55rem 2.2rem;
+  border-top: $hair solid $rule;
+  padding: 0.55rem 0 0.55rem 2.4rem;
   position: relative;
 }
 .aprendizajes ol > li::before {
   content: counter(aprende, decimal-leading-zero);
-  position: absolute;
-  left: 0;
-  font-family: $font-family-monospace;
-  font-size: 0.75rem;
-  color: $accent;
+  position: absolute; left: 0; top: 0.65rem;
+  font-family: $font-mono; font-size: 0.78rem; color: $muted;
 }
-.aprendizajes ol > li:last-child { border-bottom: 1px solid $rule-soft; }
+.aprendizajes ol > li:last-child { border-bottom: $hair solid $rule; }
 
 .datos-usados {
-  background: $surface;
-  border: 1px solid #E0D0C2;
+  background: $surface-2;
+  border: $hair solid $rule;
   padding: 0.9rem 1.1rem;
   margin: 1.6rem 0;
   font-size: 0.9375rem;
 }
-.datos-usados::before { content: "Datos utilizados"; color: $ink; }
-.datos-usados table { width: 100%; font-size: 0.8125rem; margin-bottom: 0; }
+.datos-usados::before { content: "Datos utilizados"; color: $support-ink; }
+.datos-usados table { width: 100%; font-size: 0.8125rem; margin-bottom: 0.6rem; background: $surface; }
 
-.ideas-clave { margin: 2.2rem 0 1.6rem 0; border-top: 2.5px solid $ink; padding-top: 0.8rem; }
+.ideas-clave { margin: 2.2rem 0 1.6rem 0; border-top: 2px solid $ink; padding-top: 0.8rem; }
 .ideas-clave ol { list-style: none; padding-left: 0; counter-reset: idea; }
 .ideas-clave ol > li {
   counter-increment: idea;
-  border-top: 1px solid $rule-soft;
-  padding: 0.6rem 0 0.6rem 2.2rem;
+  border-top: $hair solid $rule;
+  padding: 0.6rem 0 0.6rem 2.4rem;
   position: relative;
 }
 .ideas-clave ol > li:first-child { border-top: none; }
 .ideas-clave ol > li::before {
   content: counter(idea, decimal-leading-zero);
-  position: absolute;
-  left: 0;
-  font-family: $font-family-monospace;
-  font-size: 0.75rem;
-  color: $accent;
+  position: absolute; left: 0; top: 0.7rem;
+  font-family: $font-mono; font-size: 0.78rem; color: $accent-ink;
 }
 
 .lecturas dl, .lecturas { font-size: 0.9375rem; }
-.lecturas dt {
-  font-family: $font-family-sans-serif;
-  font-size: 0.8125rem;
-  color: $ink-muted;
-  font-weight: 400;
-}
-.lecturas dd { margin-bottom: 0.7rem; }
+.lecturas dt { font-family: $font-sans; font-size: 0.875rem; font-weight: 600; color: $ink; }
+.lecturas dd { margin-bottom: 0.7rem; color: $muted; }
 
 /* Índice de capítulos de la portada */
-.indice-capitulos ol { list-style: none; padding-left: 0; counter-reset: cap; }
+.indice-capitulos ol { list-style: none; padding-left: 0; counter-reset: cap; border-top: $hair solid $rule; }
 .indice-capitulos ol > li {
   counter-increment: cap;
-  border-top: 1px solid #EFE6DE;
-  padding: 0.5rem 0 0.5rem 2.4rem;
+  border-bottom: $hair solid $rule;
+  padding: 0.5rem 0 0.5rem 2.6rem;
   position: relative;
 }
 .indice-capitulos ol > li::before {
   content: counter(cap, decimal-leading-zero);
-  position: absolute; left: 0;
-  font-family: $font-family-monospace;
-  font-size: 0.75rem;
-  color: $accent;
+  position: absolute; left: 0; top: 0.62rem;
+  font-family: $font-mono; font-size: 0.78rem; color: $support-ink;
 }
-.indice-capitulos .descripcion {
-  display: block;
-  font-family: $font-family-sans-serif;
-  font-size: 0.78125rem;
-  color: $ink-muted;
-}
+.indice-capitulos .descripcion { display: block; font-family: $font-sans; font-size: 0.8125rem; color: $muted; }
 
 /* ---------- Ecuaciones ---------- */
-mjx-container[display="true"] { margin: 1.15rem 0 !important; }
+mjx-container[display="true"] { margin: 1.15rem 0 !important; overflow-x: auto; overflow-y: hidden; }
+mjx-container { color: $ink; }
 
 /* ---------- Pantallas estrechas ---------- */
 @media (max-width: 991.98px) {
-  .column-margin {
-    border-top: 1px solid $rule;
-    border-left: 2px solid $rule;
-    padding-left: 0.8rem;
-    margin: 1.2rem 0;
-  }
-  h1.title, .quarto-title h1.title { font-size: 2.125rem; }
-  .pregunta p { font-size: 1.25rem; }
+  #quarto-content > main.content, main#quarto-document-content { padding: 1rem 1rem 2rem 1rem; }
+  .column-margin { border-left: 2px solid $rule; padding-left: 0.8rem; margin: 1.2rem 0; }
+  h1.title, .quarto-title h1.title { font-size: 2rem; }
+  .pregunta p { font-size: 1.15rem; }
 }
