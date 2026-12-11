@@ -172,13 +172,16 @@ historical decomposition, bootstrap bands and local projections live in
 `code/python/macrobook/svar.py`; the Minnesota prior, the Gibbs sampler and the
 predictive density live in `code/python/macrobook/bvar.py`; the linear
 Gaussian state-space toolkit (Kalman filter with missing data and
-time-varying `Z`/`Q`, smoother, Carter-Kohn simulation smoother, companion
-and stationary-covariance helpers) lives in
-`code/python/macrobook/state_space.py`; the trend-cycle machinery (HP, Hamilton
-and Beveridge-Nelson filters, the UC model in state-space form, Clark's MLE
-with several starting points, the calibrated priors, the Gibbs sampler with
-the pandemic variance scales, WAIC, conditional forecasts and the
-Harding-Pagan dating rules) lives in `code/python/macrobook/uc.py`; FRED-MD loading
+time-varying `Z`/`Q`, smoother, Carter-Kohn simulation smoother, the
+precision-based smoother/sampler of Chan and Jeliazkov with its banded
+Cholesky and integrated likelihood, companion and stationary-covariance
+helpers) lives in `code/python/macrobook/state_space.py`; the trend-cycle
+machinery (HP, Hamilton and Beveridge-Nelson filters, the UC model in
+state-space form, Clark's MLE with several starting points, the calibrated
+priors, the Gibbs sampler with the pandemic variance scales and a choice of
+state sampler (`precision`, the default, or `carter-kohn`), WAIC,
+conditional forecasts and the Harding-Pagan dating rules) lives in
+`code/python/macrobook/uc.py`; FRED-MD loading
 (transformation codes and groups), features, direct targets, the six forecasting
 models, time-ordered tuning, the expanding-window backtest, the Diebold-Mariano
 test and grouped permutation importance live in `code/python/macrobook/ml.py`.
@@ -239,21 +242,37 @@ samples and the FRED files) and `code/python/build_peru_data.py` the Peruvian on
 always from `data/raw/`. The Uhlig (2005) sample is kept in `data/raw/` for the
 sign-restriction replication; no chapter reads it yet.
 
-Chapter 7 uses quarterly PCE inflation to 2026Q2 (the local level model), US
-real GDP growth 1960Q1-2019Q4 (the AR(2) likelihood check) and the four
-coincident series of Stock and Watson (1989) from the FRED-MD panel (one-factor
-model by MLE), with the monthly NBER indicator (`USREC`, in `us_monthly.csv`)
-for shading. Chapter 8 uses US real GDP 1947Q1-2026Q2 in 100 log, the CBO
+Chapter 7 uses monthly PCE inflation (`1200 dlog`, January 1960 to July
+2026, T = 799) for the local level model: at the quarterly frequency the
+signal-to-noise ratio is 0.8 and the filtered trend tracks the series, at the
+monthly one it is 0.11 and the filter has something to filter (the quarterly
+fit is still computed for a remark in the text). It also uses US real GDP
+growth 1960Q1-2019Q4 (the AR(2) likelihood check) and the four coincident
+series of Stock and Watson (1989) from the FRED-MD panel (one-factor model by
+MLE), with the monthly NBER indicator (`USREC`, in `us_monthly.csv`) for
+shading. Section 7.7 derives the precision sampler, checks it against the
+smoother, the Kalman likelihood and Carter-Kohn draws on the local level
+model (asserts), and chapter 8's Gibbs uses it with the cycle eliminated
+(Grant and Chan, 2017): same posteriors as Carter-Kohn within Monte Carlo
+error, about three times faster. Chapter 8 uses US real GDP 1947Q1-2026Q2 in 100 log, the CBO
 potential (`GDPPOT`, column `potential` of `us_quarterly.csv`) and the
 quarterly NBER indicator (`USRECQ`, column `recession`) as external
 benchmarks, and Peru's quarterly GDP from 1979Q1 (the raw BCRP file now starts
 there; chapter 1 slices it to 1996 so its results are unchanged), seasonally
 adjusted with X-13 inside the chapter. Both chapters state their samples in
 the prose from executed code. Chapter 8 runs four Gibbs samplers (6000
-sweeps each, about a minute per model) and two multi-start MLEs, so a full
-re-execution takes five to six minutes; its interpretive prose is guarded
-with `assert`s (the lowest 2021-2022 gap, the smallest Clark amplitude, the
-three Peruvian likelihood corners, the first four Peruvian peaks).
+sweeps each, under half a minute per model with the precision sampler) and
+two multi-start MLEs, so a full re-execution takes three to four minutes;
+its interpretive prose is guarded with `assert`s (the lowest 2021-2022 gap,
+the smallest Clark amplitude, the Beveridge-Nelson sign and size, the
+three Peruvian likelihood corners, the first four Peruvian peaks, the
+within-year dispersion pattern of the conditional forecast). The
+Beveridge-Nelson AR(2) is fitted up to 2019Q4 (the pandemic quarters halve
+the OLS coefficients). The Peruvian fan chart draws its bands from a normal
+approximation by horizon with the dispersion smoothed over three quarters,
+as the session-5 slides do (`plot_fan_chart(method="normal", smooth=3)`),
+because hard annual-average restrictions make the raw quantiles saw-toothed
+within each year; the text says so.
 
 Chapter 11 uses the FRED-MD panel (vintage 2026-07, `data/raw/fredmd_2026-07.csv`,
 sample 1960-03 to 2025-09, series with gaps dropped), which `build_us_data.py`

@@ -46,9 +46,11 @@ El ciclo $c_t$ lleva subíndice temporal y no debe confundirse con el vector de 
 | $\mathbf{a}_{t\mid s}$, $P_{t\mid s}$ | media y covarianza de $\boldsymbol{\alpha}_t$ dado $\mathbf{y}_{1:s}$: predicción ($s = t-1$), filtrado ($s = t$) y suavizado ($s = T$) |
 | $\mathbf{v}_t$, $\Omega_t$, $K_t$ | innovación, su covarianza y la ganancia de Kalman |
 | $G_t$ | ganancia del suavizador, $P_{t\mid t} F' P_{t+1\mid t}^{-1}$ |
+| $\boldsymbol{\alpha}$, $H$, $S$ | la trayectoria apilada $(\boldsymbol{\alpha}_1', \dots, \boldsymbol{\alpha}_T')'$, el operador de transición apilado (identidades en la diagonal, $-F$ debajo) y la covarianza de sus choques, $\operatorname{diag}(F P_0 F' + Q, Q, \dots, Q)$ |
+| $K$, $\mathbf{b}$ | precisión en banda y vector de $\boldsymbol{\alpha} \mid \mathbf{y}$ en el muestreador de precisión, $K = U'U$ |
 | $\mathbf{f}_t$, $\Lambda$ | factores comunes y matriz de cargas del modelo de factores |
 
-$F$ es la matriz companion cuando el modelo en forma de estado es un AR($p$) o un VAR($p$), de ahí la misma letra. $Q$ es la covarianza de los choques del estado en los capítulos 7 a 10 y la matriz ortonormal del análisis estructural en el capítulo 4; nunca aparecen juntas.
+$F$ es la matriz companion cuando el modelo en forma de estado es un AR($p$) o un VAR($p$), de ahí la misma letra. $Q$ es la covarianza de los choques del estado en los capítulos 7 a 10 y la matriz ortonormal del análisis estructural en el capítulo 4; nunca aparecen juntas. $K$ sin subíndice es la precisión del muestreador de precisión; con subíndice, $K_t$, la ganancia de Kalman.
 
 ## Tendencia y ciclo
 

@@ -35,7 +35,7 @@ La primera es estadística: la tendencia es lo que queda después de **suavizar*
 import numpy as np
 import pandas as pd
 
-from macrobook import data_path, uc
+from macrobook import data_path, state_space as ss, uc
 
 
 def read(name, freq):
@@ -92,6 +92,8 @@ axes[1].plot(dates[since], cbo[since], color=PALETTE["ink"],
              lw=1.0)
 charts.zero_line(axes[1])
 axes[1].set_ylabel("% del potencial")
+for ax in axes:
+    charts.year_ticks(ax, every=20)
 charts.legend_outside(axes[0], ncol=2)
 plt.show()
 ```
@@ -184,10 +186,12 @@ charts.shade_recessions(axes[1], rec, dates)
 for k, (lam, cyc) in enumerate(hp_cycles.items()):
     axes[1].plot(dates, cyc, color=PALETTE["shocks"][k],
                  ls=PALETTE["shock_linestyle"][k], lw=1.0,
-                 label=f"λ = {lam:,.0f}".replace(",", " "))
+                 label=f"\u03bb = {lam:,.0f}".replace(",", " "))
 charts.zero_line(axes[1])
 axes[1].set_ylabel("% del PBI")
-charts.legend_outside(axes[0], ncol=2)
+charts.year_ticks(axes[0], every=10)
+charts.year_ticks(axes[1], every=20)
+charts.legend_outside(axes[0], ncol=2, above=True)
 charts.legend_outside(axes[1], ncol=3)
 plt.show()
 ```
@@ -248,6 +252,7 @@ ax.plot(rt_dates, realtime, color=PALETTE["accent"], lw=1.0,
 charts.zero_line(ax)
 ax.set_ylabel("% del PBI")
 charts.legend_outside(ax, ncol=2)
+charts.year_ticks(ax, every=10)
 plt.show()
 ```
 
@@ -297,6 +302,7 @@ ax.plot(dates[since], cbo[since], color=PALETTE["steel"],
 charts.zero_line(ax)
 ax.set_ylabel("% del PBI")
 charts.legend_outside(ax, ncol=3)
+charts.year_ticks(ax, every=10)
 plt.show()
 ```
 
@@ -324,27 +330,39 @@ $$ {#eq-tendencias-bn}
 y el ciclo, $c_t^{BN} = y_t - \tau_t^{BN}$, es menos la suma de los cambios futuros esperados por encima de la media [@beveridge1981].
 :::
 
-La definición tiene dos consecuencias inmediatas. La tendencia es una caminata aleatoria con deriva, porque los cambios en el pronóstico de largo plazo son impredecibles. Y la descomposición requiere un modelo de pronóstico: con un AR($p$) para $\Delta y_t$ y la forma companion $F$ de la @eq-univariado-companion para el crecimiento demediado $\mathbf{x}_t = (\Delta y_t - \mu, \dots, \Delta y_{t-p+1} - \mu)'$,
+La definición tiene dos consecuencias inmediatas. La tendencia es una caminata aleatoria con deriva, porque los cambios en el pronóstico de largo plazo son impredecibles. Y la descomposición requiere un modelo de pronóstico. Con un AR(1) para el crecimiento, $\Delta y_t - \mu = \phi(\Delta y_{t-1} - \mu) + \varepsilon_t$, la suma de la @eq-tendencias-bn es una geométrica y
+
+$$
+c_t^{BN} = -\frac{\phi}{1 - \phi}\,(\Delta y_t - \mu),
+$$ {#eq-tendencias-bn-ar1}
+
+que ya dice casi todo: el ciclo es proporcional al crecimiento del trimestre, con signo contrario si $\phi > 0$, y pequeño si $\phi$ es pequeño. Con un AR($p$) y la forma companion $F$ de la @eq-univariado-companion para el crecimiento demediado $\mathbf{x}_t = (\Delta y_t - \mu, \dots, \Delta y_{t-p+1} - \mu)'$, la misma suma da
 
 $$
 c_t^{BN} = -\mathbf{e}_1' F (I - F)^{-1} \mathbf{x}_t ,
 $$ {#eq-tendencias-bn-companion}
 
-una combinación lineal de los últimos $p$ crecimientos. El ciclo de Beveridge y Nelson es, por construcción, función de lo observado: no hay estado latente que filtrar ni revisión de fin de muestra, salvo por los coeficientes.
+una combinación lineal de los últimos $p$ crecimientos. El ciclo de Beveridge y Nelson es, por construcción, función de lo observado: no hay estado latente que filtrar ni revisión de fin de muestra, salvo por los coeficientes. Esos coeficientes se estiman aquí hasta 2019T4, porque los dos trimestres de 2020 pesan tanto en una regresión por mínimos cuadrados que bajan $\phi_1$ a un tercio y cambian la descomposición de toda la muestra; la @sec-tendencias-uc-covid trata el episodio con más cuidado.
 
 ```{python}
 #| label: bn
-trend_bn, cycle_bn = uc.beveridge_nelson(y, p=2)
+pre_covid = int(np.flatnonzero(y_us.index == "2019Q4")[0]) + 1
+trend_bn, cycle_bn, phi_bn, mu_bn = uc.beveridge_nelson(
+    y, p=2, fit_end=pre_covid)
 bn = pd.Series(cycle_bn, y_us.index)
 growth = y_us.diff()
-print(f"desvío estándar del ciclo BN: {bn.std():.2f}")
+print(f"AR(2) del crecimiento: phi = {phi_bn.round(3)}, "
+      f"mu = {mu_bn:.3f}")
+print(f"desvío estándar del ciclo BN: {bn.std():.2f}; "
+      f"HP: {hp.std():.2f}")
 print(f"correlación con el ciclo HP: {bn.corr(hp):.2f}; "
-      f"con el crecimiento trimestral: {bn.corr(growth):.2f}")
+      f"con el crecimiento: {bn.corr(growth):.2f}")
 ```
 
 ```{python}
 #| label: fig-tendencias-bn
-#| fig-cap: "Ciclo de Beveridge y Nelson a partir de un AR(2) del crecimiento, frente al ciclo HP, desde 1960. El ciclo BN es pequeño, ruidoso y tiene el signo contrario: un trimestre de crecimiento bajo es, para el AR(2), una tendencia que bajó y un ciclo que subió."
+#| fig-cap: "Ciclo de Beveridge y Nelson a partir de un AR(2) del crecimiento, frente al ciclo HP, de 1960 a 2019, con las recesiones del NBER sombreadas. El ciclo BN es una fracción del HP, cambia de un trimestre a otro y tiene el signo contrario: un trimestre de crecimiento bajo es, para el AR(2), una tendencia que bajó y un ciclo que subió."
+since = (y_us.index >= "1960Q1") & (y_us.index <= "2019Q4")
 fig, ax = plt.subplots(figsize=figsize(0.42))
 charts.shade_recessions(ax, rec[since], dates[since])
 ax.plot(dates[since], hp[since], color=PALETTE["ink"], lw=1.0,
@@ -353,6 +371,7 @@ ax.plot(dates[since], bn[since], color=PALETTE["accent"],
         lw=1.0, label="Beveridge-Nelson, AR(2)")
 charts.zero_line(ax)
 ax.set_ylabel("% del PBI")
+charts.year_ticks(ax, every=10)
 charts.legend_outside(ax, ncol=2)
 plt.show()
 ```
@@ -361,11 +380,14 @@ plt.show()
 #| label: bn-numeros
 #| include: false
 f["bn_sd"] = f"{bn.std():.2f}"
+f["bn_share"] = f"{100 * bn.std() / hp.std():.0f}"
+f["bn_phi_sum"] = f"{phi_bn.sum():.2f}"
 f["bn_corr_hp"] = minus(f"{bn.corr(hp):.2f}")
 f["bn_corr_growth"] = minus(f"{bn.corr(growth):.2f}")
+assert bn.corr(growth) < -0.9 and bn.std() < hp.std()
 ```
 
-El resultado desconcierta la primera vez. El ciclo BN tiene un desvío de `{python} f["bn_sd"]` puntos, una fracción del HP, correlación `{python} f["bn_corr_hp"]` con él y correlación `{python} f["bn_corr_growth"]` con el crecimiento del trimestre. La razón es que un AR(2) del crecimiento del PBI tiene poca memoria: casi todo lo que pasa este trimestre se espera que persista, así que casi todo es tendencia. @morley2003 mostraron que esta diferencia con los modelos de componentes no observados no es un error de ninguno de los dos: el modelo UC de la sección siguiente impone que los choques de tendencia y de ciclo sean independientes, y si se permite que estén correlacionados, los datos eligen una correlación cercana a $-1$ y la descomposición vuelve a ser la de Beveridge y Nelson. Lo que distingue a las dos es un supuesto de identificación, no la técnica. @kamber2018 ofrecen un camino intermedio, imponer una razón señal-ruido baja en el AR del crecimiento, que produce un ciclo BN amplio y estable en tiempo real.
+El resultado desconcierta la primera vez. El ciclo BN tiene un desvío de `{python} f["bn_sd"]` puntos, el `{python} f["bn_share"]` % del HP, correlación `{python} f["bn_corr_hp"]` con él y correlación `{python} f["bn_corr_growth"]` con el crecimiento del trimestre: es, casi exactamente, la @eq-tendencias-bn-ar1. La razón es que un AR(2) del crecimiento del PBI tiene poca memoria, $\phi_1 + \phi_2 = `{python} f["bn_phi_sum"]`$, así que casi todo lo que pasa este trimestre se espera que persista y casi todo es tendencia. @morley2003 mostraron que esta diferencia con los modelos de componentes no observados no es un error de ninguno de los dos: el modelo UC de la sección siguiente impone que los choques de tendencia y de ciclo sean independientes, y si se permite que estén correlacionados, los datos eligen una correlación cercana a $-1$ y la descomposición vuelve a ser la de Beveridge y Nelson. Lo que distingue a las dos es un supuesto de identificación, no la técnica. @kamber2018 ofrecen un camino intermedio, imponer una razón señal-ruido baja en el AR del crecimiento, que produce un ciclo BN amplio y estable en tiempo real.
 
 ## Componentes no observados {#sec-tendencias-uc}
 
@@ -397,17 +419,19 @@ Los tres choques tienen lecturas distintas. $\varepsilon_t$ mueve la brecha y se
 En forma de estado, con $\boldsymbol{\alpha}_t = (\tau_t, g_t, c_t, c_{t-1})'$,
 
 $$
-F = \begin{bmatrix} 1 & 1 & 0 & 0 \\ 0 & \rho_g & 0 & 0 \\ 0 & 0 & \phi_1 & \phi_2 \\ 0 & 0 & 1 & 0 \end{bmatrix}, \quad
-\mathbf{c} = \begin{bmatrix} 0 \\ (1-\rho_g)\bar g \\ 0 \\ 0 \end{bmatrix}, \quad
-Q = \operatorname{diag}(\sigma_\eta^2, \sigma_\zeta^2, \sigma_\varepsilon^2, 0), \quad
+\begin{gathered}
+F = \begin{bmatrix} 1 & 1 & 0 & 0 \\ 0 & \rho_g & 0 & 0 \\ 0 & 0 & \phi_1 & \phi_2 \\ 0 & 0 & 1 & 0 \end{bmatrix}, \qquad
+\mathbf{c} = \begin{bmatrix} 0 \\ (1-\rho_g)\bar g \\ 0 \\ 0 \end{bmatrix}, \\[0.6em]
+Q = \operatorname{diag}(\sigma_\eta^2, \sigma_\zeta^2, \sigma_\varepsilon^2, 0), \qquad
 Z = \begin{bmatrix} 1 & 0 & 1 & 0 \end{bmatrix},
+\end{gathered}
 $$ {#eq-tendencias-estado}
 
 sin error de medida, y todo el @sec-estado se aplica. El estado inicial pone la tendencia cerca de la primera observación, el crecimiento cerca del crecimiento mediano de la muestra y el ciclo previo a la muestra en cero.
 
 ### El HP como modelo {#sec-tendencias-hp-modelo}
 
-@harveyjaeger1993 mostraron que la tendencia HP es el estado suavizado de la @eq-tendencias-uc con $\rho_g = 1$, $\sigma_\eta^2 = 0$, un ciclo de ruido blanco y $\sigma_\varepsilon^2/\sigma_\zeta^2 = \lambda$, con condiciones iniciales difusas. No es una aproximación: el suavizador de Kalman reproduce la @eq-tendencias-hp-solucion con precisión numérica.
+@harveyjaeger1993 mostraron que la tendencia HP es el estado suavizado de la @eq-tendencias-uc con $\rho_g = 1$, $\sigma_\eta^2 = 0$, un ciclo de ruido blanco y $\sigma_\varepsilon^2/\sigma_\zeta^2 = \lambda$, con condiciones iniciales difusas. No es una aproximación: el suavizador de Kalman reproduce la @eq-tendencias-hp-solucion con precisión numérica. La @eq-estado-precision lo hace evidente sin filtrar nada: en ese modelo $\tau_t = \tau_{t-1} + g_{t-1}$ y $g_t = g_{t-1} + \zeta_t$, de modo que $\Delta^2 \tau_t = \zeta_{t-1}$, la precisión a priori de la trayectoria de la tendencia es $\sigma_\zeta^{-2} D'D$, la de medida $\sigma_\varepsilon^{-2} I_T$, y su suma es $\sigma_\varepsilon^{-2}(I_T + \lambda D'D)$: la matriz de la @eq-tendencias-hp-solucion es la precisión de $\boldsymbol{\tau} \mid \mathbf{y}$, y el HP es su moda. Lo que el filtro no entrega, la covarianza $\sigma_\varepsilon^2 (I_T + \lambda D'D)^{-1}$, estaba a una inversa de distancia.
 
 ```{python}
 #| label: hp-estado
@@ -415,9 +439,8 @@ hp_ss = uc.hp_as_state_space(y, lam=1600.0)
 gap = np.abs(hp_ss["a_smooth"][:, 0] - trend_hp).max()
 print(f"max |HP - suavizador|: {gap:.1e}")
 se_hp = np.sqrt(hp_ss["P_smooth"][:, 0, 0])
-print("desvío estándar de la tendencia (y del ciclo) HP: "
-      f"{se_hp[T // 2]:.2f} en el interior, "
-      f"{se_hp[-1]:.2f} al final")
+print(f"sd de la tendencia HP: {se_hp[T // 2]:.2f} en el "
+      f"interior, {se_hp[-1]:.2f} al final")
 ```
 
 ```{python}
@@ -434,6 +457,7 @@ ax.plot(dates[since], hp[since], color=PALETTE["ink"], lw=1.0,
 charts.zero_line(ax)
 ax.set_ylabel("% del PBI")
 charts.legend_outside(ax, ncol=2)
+charts.year_ticks(ax, every=5)
 plt.show()
 ```
 
@@ -449,8 +473,8 @@ fit_clark = uc.fit_mle(y, drift="rw")
 est = fit_clark["params"]
 sd = {k: np.sqrt(est[k])
       for k in ("s2_eps", "s2_eta", "s2_zeta")}
-print(f"phi = ({est['phi'][0]:.3f}, {est['phi'][1]:.3f}); "
-      f"sd: ciclo {sd['s2_eps']:.3f}, "
+print(f"phi = ({est['phi'][0]:.3f}, {est['phi'][1]:.3f})")
+print(f"sd: ciclo {sd['s2_eps']:.3f}, "
       f"nivel {sd['s2_eta']:.3f}, "
       f"crecimiento {sd['s2_zeta']:.4f}")
 roots = np.roots([1.0, -est["phi"][0], -est["phi"][1]])
@@ -517,6 +541,7 @@ axes[1].plot(grid_zeta, profile - profile.max(),
 axes[1].set_xscale("log")
 axes[1].set_xlabel("$\\sigma_\\zeta$ (escala logarítmica)")
 axes[1].set_ylabel("log-verosimilitud relativa")
+charts.year_ticks(axes[0], every=5)
 charts.legend_outside(axes[0], ncol=3)
 plt.show()
 ```
@@ -535,7 +560,7 @@ donde $\overline{\Delta y}_t^{(13)}$ es la media móvil centrada de trece trimes
 ::: {#alg-tendencias-gibbs}
 Cada iteración extrae, en orden:
 
-1. La trayectoria de los estados $(\tau_t, g_t, c_t)_{t=0}^{T}$ con el @alg-estado-carter-kohn, dados los parámetros.
+1. La trayectoria de los estados $(\tau_t, g_t, c_t)_{t=0}^{T}$ con el @alg-estado-precision, dados los parámetros.
 
 2. $\phi$ de la normal de una regresión de $c_t$ sobre $c_{t-1}$ y $c_{t-2}$, ponderada por las escalas de varianza, con el prior normal, rechazando las extracciones fuera de la región estacionaria.
 
@@ -548,7 +573,7 @@ Cada iteración extrae, en orden:
 Muestreador de Gibbs para el modelo de tendencia y ciclo
 :::
 
-Los pasos 2 a 4 son los del @alg-univariado-gibbs y del @alg-estado-gibbs-nivel: dados los estados, cada ecuación de la @eq-tendencias-uc es una regresión con residuos conocidos. El paso 1 es el que el @sec-estado construyó. La función `gibbs` de `macrobook.uc` implementa la secuencia completa; con 6000 iteraciones y 3000 de descarte tarda alrededor de un minuto.
+Los pasos 2 a 4 son los del @alg-univariado-gibbs y del @alg-estado-gibbs-nivel: dados los estados, cada ecuación de la @eq-tendencias-uc es una regresión con residuos conocidos. El paso 1 es el muestreador de precisión del @sec-estado-precision, y requiere un ajuste, porque la forma companion de la @eq-tendencias-estado tiene una $Q$ singular. La salida de @grantchan2017 es eliminar el ciclo: con $c_t = y_t - \tau_t$, el modelo son tres conjuntos de innovaciones independientes, $\eta_t = \tau_t - \tau_{t-1} - g_{t-1}$, $\zeta_t = g_t - \rho_g g_{t-1} - (1 - \rho_g)\bar g$ y $\varepsilon_t = c_t - \phi_1 c_{t-1} - \phi_2 c_{t-2}$, cada uno una combinación lineal dispersa de $\mathbf{x} = (\tau_0, g_0, \tau_1, g_1, \dots, \tau_T, g_T)'$, y la precisión de $\mathbf{x} \mid \mathbf{y}$ es la suma $\sum_k A_k' \operatorname{diag}(\mathbf{v}_k)^{-1} A_k$ sobre los tres bloques y el prior del estado inicial, con $A_k$ la matriz del bloque y $\mathbf{v}_k$ sus varianzas, que las escalas de la @sec-tendencias-uc-covid vuelven distintas por periodo sin cambiar nada más. Intercalar $\tau_t$ y $g_t$ deja un ancho de banda de cuatro. Es lo que hace `precision_states` en `macrobook.uc`, y el @alg-estado-carter-kohn sobre la forma companion extrae de la misma distribución: la función `gibbs` acepta cualquiera de los dos y las posteriores coinciden dentro del error de Monte Carlo, con el de precisión tres veces más rápido. Con 6000 iteraciones y 3000 de descarte tarda menos de medio minuto.
 
 ```{python}
 #| label: uc-gibbs
@@ -676,6 +701,10 @@ axes[1].plot(dates, cbo, color=PALETTE["steel"], lw=1.0,
              ls=(0, (4, 2)), label="brecha CBO")
 charts.zero_line(axes[1])
 axes[1].set_ylabel("% del PBI")
+axes[1].set_xlim(dates[0], dates[-1])
+axes[1].set_ylim(-12, 8)
+charts.year_ticks(axes[0], every=4)
+charts.year_ticks(axes[1], every=10)
 charts.legend_outside(axes[0], ncol=4, above=True)
 charts.legend_outside(axes[1], ncol=2)
 plt.show()
@@ -699,8 +728,8 @@ post_covid = uc.gibbs(y, priors, draws=6000, burn=3000,
                       drift="ar1", covid_t0=t0_covid, seed=8)
 scales = np.median(post_covid["cov_eps"], axis=0)
 print("escalas del ciclo, medianas: "
-      f"lambda1 {scales[0]:.0f}, lambda2 {scales[1]:.0f}, "
-      f"lambda3 {scales[2]:.0f}, rho {scales[3]:.2f}")
+      f"lambda1 {scales[0]:.0f}, lambda2 {scales[1]:.0f},\n"
+      f"  lambda3 {scales[2]:.0f}, rho {scales[3]:.2f}")
 models = {"UC": post, "UC con escalas": post_covid}
 criteria = pd.DataFrame({name: uc.waic(d["loglik_t"])
                          for name, d in models.items()})
@@ -737,6 +766,7 @@ axes[1].plot(dates[window], q_lam[1][window],
 axes[1].axhline(1, color=PALETTE["ink"], lw=0.7, ls=(0, (2, 2)))
 axes[1].set_yscale("log")
 axes[1].set_title("$\\lambda_{\\varepsilon,t}$", fontsize=9)
+charts.year_ticks(axes[0], every=4)
 charts.year_ticks(axes[1], every=1)
 charts.legend_outside(axes[0], ncol=2)
 plt.show()
@@ -835,17 +865,24 @@ at_mean = uc.uc_filter(y, mean_params)
 var_states = at_mean["P_smooth"][:, 0, 0]          # given theta
 var_total = post_covid["trend"].var(axis=0)
 share_states = var_states.mean() / var_total.mean()
-sd_uncond = gap_covid.std()
+# unconditional sd of the AR(2) cycle at the posterior mean
+F_cycle = ss.companion_ar(mean_params["phi"])
+Q_cycle = np.diag([mean_params["s2_eps"], 0.0])
+var_cycle = ss.stationary_covariance(F_cycle, Q_cycle)[0, 0]
+sd_uncond = np.sqrt(var_cycle)
 f["share_states"] = f"{100 * share_states:.0f}"
 f["share_params"] = f"{100 * (1 - share_states):.0f}"
-post_sd_gap = post_covid["cycle"].std(axis=0).mean()
+pre = post_covid["cycle"][:, :t0_covid]
+post_sd_gap = pre.std(axis=0).mean()
 f["post_sd_gap"] = f"{post_sd_gap:.1f}"
 f["uncond_sd_gap"] = f"{sd_uncond:.1f}"
+f["sd_share"] = f"{100 * post_sd_gap / sd_uncond:.0f}"
+assert post_sd_gap < sd_uncond
 ratio = (qc_gap[4] - qc_gap[0]) / (qc_gap[3] - qc_gap[1])
 f["ratio_95_68"] = f"{ratio.mean():.1f}"
 ```
 
-La primera es la **cobertura**. Pasar del 68 % al 95 % ensancha la banda `{python} f["ratio_95_68"]` veces; buena parte de las discusiones sobre "qué tan incierta es la brecha" son discusiones sobre qué cobertura se grafica, y por eso conviene fijar la convención y anunciarla. La segunda es la **fuente**. Descomponiendo la varianza posterior de la tendencia, el `{python} f["share_states"]` % viene de la incertidumbre sobre los estados dados los parámetros, la que el suavizador clásico ya reportaba, y el `{python} f["share_params"]` % restante de la incertidumbre sobre los parámetros, que la máxima verosimilitud ignora. Un filtro que reporta una línea no elimina esa incertidumbre: deja de mostrarla. La tercera es el **modelo**. El desvío posterior de la brecha en un trimestre cualquiera, `{python} f["post_sd_gap"]` puntos, no está lejos de su desvío incondicional, `{python} f["uncond_sd_gap"]`: un modelo univariado aprende sobre la brecha mucho menos de lo que sugiere una línea sin bandas, y por eso existen los filtros multivariados, que agregan la curva de Phillips o la ley de Okun para que la inflación y el desempleo ayuden a ubicar el potencial [@kuttner1994; @blagrave2015].
+La primera es la **cobertura**. Pasar del 68 % al 95 % ensancha la banda `{python} f["ratio_95_68"]` veces; buena parte de las discusiones sobre "qué tan incierta es la brecha" son discusiones sobre qué cobertura se grafica, y por eso conviene fijar la convención y anunciarla. La segunda es la **fuente**. Descomponiendo la varianza posterior de la tendencia, el `{python} f["share_states"]` % viene de la incertidumbre sobre los estados dados los parámetros, la que el suavizador clásico ya reportaba, y el `{python} f["share_params"]` % restante de la incertidumbre sobre los parámetros, que la máxima verosimilitud ignora. Un filtro que reporta una línea no elimina esa incertidumbre: deja de mostrarla. La tercera es el **modelo**. El desvío posterior de la brecha en un trimestre anterior a la pandemia, `{python} f["post_sd_gap"]` puntos en promedio, es el `{python} f["sd_share"]` % del desvío **incondicional** del ciclo AR(2) que implican los parámetros, `{python} f["uncond_sd_gap"]`, lo que la muestra diría sobre $c_t$ antes de ver dato alguno: un modelo univariado aprende sobre la brecha mucho menos de lo que sugiere una línea sin bandas, y por eso existen los filtros multivariados, que agregan la curva de Phillips o la ley de Okun para que la inflación y el desempleo ayuden a ubicar el potencial [@kuttner1994; @blagrave2015].
 
 A la incertidumbre de la partición se suma la del **tiempo real**. El filtro de Kalman, a diferencia del HP, separa limpiamente las dos lecturas: la filtrada, con datos hasta $t$, y la suavizada, con toda la muestra. Con los parámetros fijos en su media posterior, la diferencia entre ambas es la revisión que el modelo mismo anticipa.
 
@@ -866,6 +903,7 @@ charts.zero_line(ax)
 ax.set_ylim(-11, 6)
 ax.set_ylabel("% del PBI")
 charts.legend_outside(ax, ncol=2)
+charts.year_ticks(ax, every=5)
 plt.show()
 ```
 
@@ -1003,7 +1041,8 @@ El cuadro lista los óptimos locales que el optimizador encuentra desde varios p
 priors_pe = uc.calibrate_priors(yp, covid_t0=t0_pe)
 cal_pe = priors_pe["calibration"]
 print(f"prior: sd(zeta) = {cal_pe['sd_zeta']:.3f}, "
-      f"sd(eta) = {cal_pe['sd_eta']:.4f}; grillas hasta "
+      f"sd(eta) = {cal_pe['sd_eta']:.4f}")
+print("grillas de las escalas hasta "
       f"{priors_pe['cov_eps']['lambda_max']:.0f}, "
       f"{priors_pe['cov_eta']['lambda_max']:.0f} y "
       f"{priors_pe['cov_zeta']['lambda_max']:.0f}")
@@ -1125,6 +1164,7 @@ for k, (name, d) in enumerate([("sin escalas", post_pe),
             ls=PALETTE["shock_linestyle"][k], label=name)
 charts.zero_line(ax)
 ax.set_ylabel("var. % interanual")
+charts.year_ticks(ax, every=5)
 charts.legend_outside(ax, ncol=2)
 plt.show()
 ```
@@ -1176,6 +1216,7 @@ ax.plot(dates_pe, gap_pe, color=PALETTE["accent_dark"], lw=1.1)
 charts.zero_line(ax)
 ax.set_ylim(-21, 19)
 ax.set_ylabel("% del PBI potencial")
+charts.year_ticks(ax, every=5)
 plt.show()
 ```
 
@@ -1240,28 +1281,47 @@ def annual_mean(year):
                    axis=0)
 
 
-print("desvío máximo respecto del escenario, por año:",
-      {yr: f"{np.abs(annual_mean(yr) - g).max():.0e}"
-       for yr, g in scenario.items()})
+worst = max(np.abs(annual_mean(yr) - g).max()
+            for yr, g in scenario.items())
+print(f"máximo desvío respecto del escenario: {worst:.0e}")
+print("sd por horizonte:", growth_fc.std(axis=0).round(1))
 ```
 
 ```{python}
 #| label: fig-tendencias-peru-abanico
-#| fig-cap: "Perú, proyección 2026T3 a 2028T4 condicional al escenario de crecimiento anual. Izquierda: crecimiento interanual del PBI, mediana con bandas al 68 % y 95 %; cada trayectoria cumple las metas anuales exactamente y la dispersión es la de los trimestres dentro del año, los parámetros y las escalas. Derecha: la brecha, anclada en la estimación actual del estado, con las mismas bandas."
+#| fig-cap: "Perú, proyección 2026T3 a 2028T4 condicional al escenario de crecimiento anual. Arriba: crecimiento interanual del PBI, mediana de las trayectorias con bandas al 68 % y 95 %; cada trayectoria cumple las metas anuales exactamente. Abajo: la brecha, anclada en la estimación actual del estado. Las bandas usan la aproximación normal de cada horizonte con la dispersión suavizada en tres trimestres; la mediana no se suaviza."
+
+
+def smooth_bands(draws, window=3):
+    """Normal 68 and 95 % bands by horizon, sd smoothed over
+    neighbouring horizons; the centre is the raw median."""
+    center = np.median(draws, axis=0)
+    sd = pd.Series(draws.std(axis=0)).rolling(
+        window, center=True, min_periods=1).mean().to_numpy()
+    return center, [(center - 1.96 * sd, center + 1.96 * sd),
+                    (center - sd, center + sd)]
+
+
 fc_dates = periods[len(yp):].to_timestamp(how="end")
 hist = y_pe.diff(4)["2022Q1":]
 hist_dates = hist.index.to_timestamp(how="end")
-levels = [2.5, 16, 50, 84, 97.5]
-qg = np.percentile(growth_fc, levels, axis=0)
-qc = np.percentile(fc_anchor["cycle"], levels, axis=0)
 last_g, last_c = hist.iloc[-1], gap_pe.iloc[-1]
 edges = np.r_[hist_dates[-1:], fc_dates]
 
-fig, axes = plt.subplots(1, 2, figsize=figsize(0.38))
+
+def join(last, band):
+    """Prepend the last observation so the fan starts at it."""
+    return [(np.r_[last, lo], np.r_[last, hi])
+            for lo, hi in band]
+
+
+center_g, bands_g = smooth_bands(growth_fc)
+center_c, bands_c = smooth_bands(fc_anchor["cycle"])
+
+fig, axes = plt.subplots(2, 1, figsize=figsize(0.62),
+                         sharex=True)
 charts.fan_chart(axes[0], hist_dates, hist, edges,
-                 [(np.r_[last_g, qg[0]], np.r_[last_g, qg[4]]),
-                  (np.r_[last_g, qg[1]], np.r_[last_g, qg[3]])],
-                 np.r_[last_g, qg[2]],
+                 join(last_g, bands_g), np.r_[last_g, center_g],
                  band_labels=["95 %", "68 %"])
 for year, g in scenario.items():
     axes[0].plot(pd.Timestamp(f"{year}-12-31"), g, marker="_",
@@ -1270,14 +1330,11 @@ axes[0].set_ylabel("var. % interanual")
 axes[0].set_title("crecimiento del PBI", fontsize=9)
 gap_hist = gap_pe["2022Q1":]
 charts.fan_chart(axes[1], hist_dates, gap_hist, edges,
-                 [(np.r_[last_c, qc[0]], np.r_[last_c, qc[4]]),
-                  (np.r_[last_c, qc[1]], np.r_[last_c, qc[3]])],
-                 np.r_[last_c, qc[2]])
+                 join(last_c, bands_c), np.r_[last_c, center_c])
 charts.zero_line(axes[1])
 axes[1].set_ylabel("% del PBI potencial")
 axes[1].set_title("brecha", fontsize=9)
-for ax in axes:
-    charts.year_ticks(ax, every=1)
+charts.year_ticks(axes[1], every=1)
 charts.legend_outside(axes[0], ncol=4)
 plt.show()
 ```
@@ -1285,6 +1342,9 @@ plt.show()
 ```{python}
 #| label: proyeccion-numeros
 #| include: false
+sd_h = growth_fc.std(axis=0)          # 2026Q3 ... 2028Q4
+assert sd_h[5] > max(sd_h[3], sd_h[4])     # 2027Q4 above Q2, Q3
+assert sd_h[9] > max(sd_h[7], sd_h[8])     # 2028Q4 above Q2, Q3
 trend_fc = fc_anchor["trend"]
 pot_growth = trend_fc[:, -1] - trend_fc[:, -5]
 gap_2028 = np.median(fc_anchor["cycle"][:, -1])
@@ -1292,7 +1352,7 @@ f["pe_pot_growth"] = f"{np.median(pot_growth):.1f}"
 f["pe_gap_2028"] = minus(f"{gap_2028:.1f}")
 ```
 
-El abanico del crecimiento nace angosto, porque su punto de partida es un dato, y se abre con el horizonte. El de la brecha plantea un problema distinto: es un estado no observado, así que su valor de hoy ya es incierto, y si el abanico integrara esa incertidumbre inicial nacería ancho desde el primer trimestre. La convención de los bancos centrales es condicionar en el estado estimado a hoy, lo que hace `anchor_states`: todas las trayectorias parten de la mediana posterior del estado final y el abanico muestra sólo la incertidumbre que se acumula hacia adelante. Bajo el escenario, la brecha termina 2028 en `{python} f["pe_gap_2028"]` % y el crecimiento del potencial converge a `{python} f["pe_pot_growth"]` % anual, la lectura de mediano plazo que implica el modelo condicionado a las expectativas. Son dos preguntas distintas, la partición de hoy y la evolución desde ella, y cada gráfico responde la suya.
+El abanico del crecimiento nace angosto, porque su punto de partida es un dato, y se abre con el horizonte. Los cuantiles empíricos de cada horizonte no lo hacen de manera suave, y conviene saber por qué antes de dibujarlo: la restricción fija la **suma** de los cuatro trimestres de cada año, no su reparto, de modo que dentro de cada año la dispersión es menor en los trimestres centrales y mayor en el cuarto, que absorbe lo que los otros tres no explican, y en el primero del año siguiente, que parte de ese nivel incierto. Es una propiedad de la pregunta, no un error, y la secuencia de desvíos por horizonte que imprime el código la muestra. Por eso las bandas de la figura, como las de la mayoría de los abanicos institucionales, usan la aproximación normal de cada horizonte con la dispersión suavizada sobre tres trimestres; la mediana es la de las trayectorias, sin suavizar, y cada trayectoria cumple el escenario. El de la brecha plantea un problema distinto: es un estado no observado, así que su valor de hoy ya es incierto, y si el abanico integrara esa incertidumbre inicial nacería ancho desde el primer trimestre. La convención de los bancos centrales es condicionar en el estado estimado a hoy, lo que hace `anchor_states`: todas las trayectorias parten de la mediana posterior del estado final y el abanico muestra sólo la incertidumbre que se acumula hacia adelante. Bajo el escenario, la brecha termina 2028 en `{python} f["pe_gap_2028"]` % y el crecimiento del potencial converge a `{python} f["pe_pot_growth"]` % anual, la lectura de mediano plazo que implica el modelo condicionado a las expectativas. Son dos preguntas distintas, la partición de hoy y la evolución desde ella, y cada gráfico responde la suya.
 
 ## Otros temas {#sec-tendencias-otros}
 
@@ -1376,4 +1436,8 @@ Sensibilidad del fechado: repita los picos mayores del Perú con $k = 6$, $10$ y
 
 ::: {#exr-tendencias-7}
 Repita la proyección condicional del Perú sin incertidumbre de choques (`shock_uncertainty=False`) y con `anchor_states=False`. ¿Qué fuente de incertidumbre desaparece en cada caso, y cuánto de la incertidumbre total de la brecha futura es incertidumbre sobre su nivel actual?
+:::
+
+::: {#exr-tendencias-8}
+Repita la estimación de la @sec-tendencias-bayes con `state_sampler="carter-kohn"` en `uc.gibbs`, con la misma semilla, y compare las medias posteriores, el WAIC y el tiempo de cómputo con los del muestreador de precisión. Explique por qué las dos cadenas no producen las mismas extracciones aunque la semilla sea la misma, y por qué eso no importa.
 :::

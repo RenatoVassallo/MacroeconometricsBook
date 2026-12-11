@@ -67,19 +67,22 @@ def hamilton_filter(y, h: int = 8, p: int = 4):
     return trend, y - trend
 
 
-def beveridge_nelson(y, p: int = 2):
+def beveridge_nelson(y, p: int = 2, fit_end: int | None = None):
     """Beveridge-Nelson trend and cycle from an AR(p) for the first difference.
 
     The trend is the long-run forecast of y net of deterministic growth,
     y_t + sum_{j>=1} (E_t[dy_{t+j}] - mu); with the companion form F of the
-    demeaned growth x_t, the cycle is -e_1' F (I - F)^-1 x_t. Returns
-    (trend, cycle) aligned with `y` (NaN for the first p entries).
+    demeaned growth x_t, the cycle is -e_1' F (I - F)^-1 x_t. The AR(p) is
+    fitted by OLS on y[:fit_end] (the whole sample by default) and applied
+    to every period. Returns (trend, cycle, phi, mu) with the series
+    aligned with `y` (NaN for the first p entries).
     """
     y = np.asarray(y, dtype=float).ravel()
     dy = np.diff(y)
-    X = np.column_stack([np.ones(len(dy) - p)]
-                        + [dy[p - 1 - j: len(dy) - 1 - j] for j in range(p)])
-    beta, *_ = np.linalg.lstsq(X, dy[p:], rcond=None)
+    d = dy if fit_end is None else dy[:fit_end - 1]
+    X = np.column_stack([np.ones(len(d) - p)]
+                        + [d[p - 1 - j: len(d) - 1 - j] for j in range(p)])
+    beta, *_ = np.linalg.lstsq(X, d[p:], rcond=None)
     phi = beta[1:]
     mu = beta[0] / (1 - phi.sum())
     F = ss.companion_ar(phi)
@@ -88,7 +91,7 @@ def beveridge_nelson(y, p: int = 2):
     for t in range(p, len(y)):
         x = dy[t - p: t][::-1] - mu            # dy_t, ..., dy_{t-p+1}
         cycle[t] = weights @ x
-    return y - cycle, cycle
+    return y - cycle, cycle, phi, float(mu)
 
 
 # ------------------------------------------------------------------ dating
@@ -214,6 +217,82 @@ def uc_loglik(y, params: dict, diffuse: bool = False) -> float:
     Z, F, c, R, Q = uc_system(params, len(y))
     a0, P0 = uc_initial(y, diffuse)
     return ss.loglik(y, Z, F, R, Q, a0, P0, c)
+
+
+def precision_system(y, params: dict) -> ss.BandedGaussian:
+    """Banded precision of x = (tau_0, g_0, tau_1, g_1, ..., tau_T, g_T)
+    given y and the parameters (Chan and Jeliazkov; Grant and Chan).
+
+    The cycle is eliminated with c_t = y_t - tau_t, so Q stays nonsingular
+    and the model is three sets of independent innovations, each a sparse
+    linear map of x: eta_t = tau_t - tau_{t-1} - g_{t-1}, zeta_t = g_t -
+    rho_g g_{t-1} - (1 - rho_g) gbar and eps_t = c_t - phi_1 c_{t-1} - phi_2
+    c_{t-2}, plus the prior on (tau_0, g_0) of `uc_initial` and a zero
+    pre-sample cycle. The precision is the sum of A'diag(1/v)A over the
+    blocks, interleaved so that its bandwidth is four.
+    """
+    from scipy import sparse
+
+    y = np.asarray(y, dtype=float).ravel()
+    T = len(y)
+    n = 2 * (T + 1)
+    phi1, phi2 = params["phi"]
+    rho, gbar = params["rho_g"], params["gbar"]
+    a0, P0 = uc_initial(y)
+    tau_idx = 2 * np.arange(T + 1)           # columns of tau_0 ... tau_T
+    g_idx = tau_idx + 1
+    t = np.arange(1, T + 1)
+
+    def rows(*terms):
+        """Sparse (T, n) map from (row, column, coefficient) triplets."""
+        r = np.concatenate([np.asarray(term[0]) for term in terms])
+        cols = np.concatenate([np.asarray(term[1]) for term in terms])
+        vals = np.concatenate([np.broadcast_to(term[2], len(term[0]))
+                               for term in terms])
+        return sparse.csr_matrix((vals, (r, cols)), shape=(T, n))
+
+    def variances(key):
+        s2 = params[f"s2_{key}"]
+        lam = params.get(f"lam_{key}")
+        return s2 * (np.ones(T) if lam is None else np.asarray(lam))
+
+    all_t = np.arange(T)
+    # eta_t = tau_t - tau_{t-1} - g_{t-1}
+    A_eta = rows((all_t, tau_idx[t], 1.0), (all_t, tau_idx[t - 1], -1.0),
+                 (all_t, g_idx[t - 1], -1.0))
+    m_eta = np.zeros(T)
+    # zeta_t = g_t - rho g_{t-1} - (1 - rho) gbar
+    A_zeta = rows((all_t, g_idx[t], 1.0), (all_t, g_idx[t - 1], -rho))
+    m_zeta = np.full(T, (1.0 - rho) * gbar)
+    # eps_t = c_t - phi1 c_{t-1} - phi2 c_{t-2}, c = y - tau, c_0 = c_-1 = 0
+    A_eps = rows((all_t, tau_idx[t], -1.0),
+                 (all_t[1:], tau_idx[t[1:] - 1], phi1),
+                 (all_t[2:], tau_idx[t[2:] - 2], phi2))
+    m_eps = -(y - phi1 * np.r_[0.0, y[:-1]] - phi2 * np.r_[0.0, 0.0, y[:-2]])
+    # prior on (tau_0, g_0)
+    A_0 = sparse.csr_matrix(([1.0, 1.0], ([0, 1], [0, 1])), shape=(2, n))
+    m_0, v_0 = a0[:2], np.diag(P0)[:2]
+
+    K = sparse.csr_matrix((n, n))
+    b = np.zeros(n)
+    for A, m, v in ((A_eta, m_eta, variances("eta")),
+                    (A_zeta, m_zeta, variances("zeta")),
+                    (A_eps, m_eps, variances("eps")), (A_0, m_0, v_0)):
+        W = sparse.diags(1.0 / v)
+        K = K + A.T @ W @ A
+        b = b + A.T @ (W @ m)
+    return ss.BandedGaussian(K, b, u=4)
+
+
+def precision_states(y, params: dict, rng) -> np.ndarray:
+    """One draw of (tau_t, g_t, c_t) for t = 0, ..., T, shaped (T + 1, 3),
+    with c_0 = 0; the same distribution the Carter-Kohn smoother targets."""
+    y = np.asarray(y, dtype=float).ravel()
+    x = precision_system(y, params).draw(rng)
+    path = np.empty((len(y) + 1, 3))
+    path[:, 0], path[:, 1] = x[0::2], x[1::2]
+    path[:, 2] = np.r_[0.0, y - path[1:, 0]]
+    return path
 
 
 def hp_as_state_space(y, lam: float = 1600.0) -> dict:
@@ -484,11 +563,14 @@ def sample_covid_scales(block: dict, resid, s2: float, prior: dict,
 
 def gibbs(y, priors: dict, draws: int = 6000, burn: int = 3000,
           drift: str = "ar1", covid_t0: int | None = None,
-          seed: int | None = None, thin: int = 1) -> dict:
+          seed: int | None = None, thin: int = 1,
+          state_sampler: str = "precision") -> dict:
     """Gibbs sampler for the Bayesian UC model.
 
-    Each sweep draws (1) the state path with the simulation smoother of
-    chapter 7, (2) the AR(2) coefficients from their normal conditional,
+    Each sweep draws (1) the state path, by default with the precision
+    sampler of `precision_states` and with `state_sampler="carter-kohn"`
+    with the simulation smoother of chapter 7 (same distribution, see the
+    text), (2) the AR(2) coefficients from their normal conditional,
     restricted to the stationary region, (3) with `drift="ar1"` the mean
     growth and the drift persistence (normal and truncated normal), (4) the
     three shock variances from inverse-gammas, with the residuals deflated by
@@ -496,7 +578,8 @@ def gibbs(y, priors: dict, draws: int = 6000, burn: int = 3000,
     shock by griddy Gibbs. Returns a dict of arrays with one row per kept
     draw: `trend`, `drift`, `cycle`, `phi`, `rho_g`, `gbar`, `s2_eta`,
     `s2_zeta`, `s2_eps`, `loglik_t` (per-period predictive densities for the
-    WAIC) and, with pandemic scales, `lam_*` paths and `cov_*` parameters.
+    WAIC, from one Kalman filter per kept draw) and, with pandemic scales,
+    `lam_*` paths and `cov_*` parameters.
     """
     y = np.asarray(y, dtype=float).ravel()
     T = len(y)
@@ -526,7 +609,8 @@ def gibbs(y, priors: dict, draws: int = 6000, burn: int = 3000,
     for k in covid:
         out[f"lam_{k}"] = np.empty((n_keep, T))
         out[f"cov_{k}"] = np.empty((n_keep, 4))
-    pending = None            # index whose loglik_t waits for the next filter
+    if state_sampler not in ("precision", "carter-kohn"):
+        raise ValueError("state_sampler must be 'precision' or 'carter-kohn'")
 
     def params_now():
         p = dict(st)
@@ -534,17 +618,22 @@ def gibbs(y, priors: dict, draws: int = 6000, burn: int = 3000,
             p[f"lam_{k}"] = lam[k]
         return p
 
+    def predictive_loglik(params):
+        """Per-period log p(y_t | y_{1:t-1}, theta) from the Kalman filter."""
+        Z, F, c, R, Q = uc_system(params, T)
+        return ss.kalman_filter(y, Z, F, R, Q, a0, P0, c)["loglik_t"]
+
     s = 0
     for sweep in range(draws):
         params = params_now()
-        Z, F, c, R, Q = uc_system(params, T)
-        filt = ss.kalman_filter(y, Z, F, R, Q, a0, P0, c)
-        if pending is not None:
-            out["loglik_t"][pending] = filt["loglik_t"]
-            pending = None
 
         # 1) states, including alpha_0
-        path = ss.simulation_smoother(filt, Q, rng, include_initial=True)
+        if state_sampler == "precision":
+            path = precision_states(y, params, rng)
+        else:
+            Z, F, c, R, Q = uc_system(params, T)
+            filt = ss.kalman_filter(y, Z, F, R, Q, a0, P0, c)
+            path = ss.simulation_smoother(filt, Q, rng, include_initial=True)
         tau, g, cyc = path[1:, 0], path[1:, 1], path[1:, 2]
         tau_lag, g_lag = path[:-1, 0], path[:-1, 1]
         c_lag1 = np.r_[0.0, cyc[:-1]]
@@ -607,12 +696,8 @@ def gibbs(y, priors: dict, draws: int = 6000, burn: int = 3000,
                 out[f"lam_{k}"][s] = lam[k]
                 out[f"cov_{k}"][s] = [blocks[k][key]
                                       for key in ("lam1", "lam2", "lam3", "rho")]
-            pending = s
+            out["loglik_t"][s] = predictive_loglik(params_now())
             s += 1
-    if pending is not None:
-        Z, F, c, R, Q = uc_system(params_now(), T)
-        out["loglik_t"][pending] = ss.kalman_filter(y, Z, F, R, Q, a0, P0,
-                                                    c)["loglik_t"]
     out["covid_t0"] = covid_t0
     return out
 
