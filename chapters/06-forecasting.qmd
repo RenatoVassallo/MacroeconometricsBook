@@ -171,8 +171,8 @@ def direct(x, p, h):
 
 
 x = growth.to_numpy()
-print(f"promedio de 2020T1 a 2020T4 desde 2019T4: iterado "
-      f"{iterated(x, p, 4):.2f}, directo {direct(x, p, 4):.2f}")
+print(f"h = 4 desde 2019T4: iterado {iterated(x, p, 4):.2f}, "
+      f"directo {direct(x, p, 4):.2f}")
 ```
 
 #### macrobook
@@ -211,7 +211,7 @@ ratio = pd.DataFrame(
             / rmse(errors[name, h]["iterado"])
             for h in horizons]
      for name in series}, index=list(horizons))
-ratio.round(3).T
+ratio.rename_axis("h").round(3)
 ```
 
 ```{python}
@@ -266,7 +266,13 @@ $$
 DM = \frac{\bar d}{\sqrt{\widehat{\operatorname{lrv}}(d_t)/n}} ,
 $$ {#eq-pronostico-dm}
 
-donde $\widehat{\operatorname{lrv}}$ es un estimador de la varianza de largo plazo, del tipo de Newey y West, que tiene en cuenta la autocorrelación MA($h-1$) de los errores. Bajo la hipótesis de igual precisión, $DM$ es aproximadamente normal. @harvey1997 propusieron multiplicarlo por $\sqrt{[n + 1 - 2h + h(h-1)/n]/n}$ y compararlo con una $t$ con $n - 1$ grados de libertad, una corrección que importa en muestras cortas y horizontes largos; `fc.dm_test` aplica las dos.
+donde $\widehat{\operatorname{lrv}}$ es un estimador de la varianza de largo plazo, del tipo de Newey y West, que tiene en cuenta la autocorrelación MA($h-1$) de los errores. Bajo la hipótesis de igual precisión, $DM$ es aproximadamente normal. @harvey1997 propusieron corregirlo en muestras finitas,
+
+$$
+DM^{*} = DM \, \sqrt{\frac{n + 1 - 2h + h(h-1)/n}{n}} ,
+$$
+
+y comparar $DM^{*}$ con una $t$ con $n - 1$ grados de libertad, una corrección que importa en muestras cortas y horizontes largos; `fc.dm_test` aplica las dos.
 
 La prueba tiene un punto ciego. Cuando un modelo **anida** al otro, como el AR anida a la media histórica, que es un AR con todos los coeficientes de los rezagos en cero, la hipótesis nula dice que los coeficientes adicionales son cero. Pero el modelo grande igual los estima, y ese ruido de estimación hace que su error cuadrático esperado sea *mayor* que el del pequeño aun cuando la nula es cierta: la prueba de Diebold y Mariano está sesgada en contra del modelo grande y rechaza demasiado poco. @clark2007 proponen sumar al error del modelo grande exactamente ese ruido:
 
@@ -599,9 +605,9 @@ neutral = np.array([
 skewed = [fc.TwoPieceNormal.from_balance(m, s, prob_below)
           for m, s in zip(center, spread)]
 downside = np.array([d.ppf(probs) for d in skewed])
-print(f"última columna, h = 8: escalas {skewed[-1].s1:.2f} y "
-      f"{skewed[-1].s2:.2f}; media {skewed[-1].mean():.2f} "
-      f"contra moda {center[-1]:.2f}")
+print(f"h = 8: escalas {skewed[-1].s1:.2f} y "
+      f"{skewed[-1].s2:.2f}; media {skewed[-1].mean():.2f}, "
+      f"moda {center[-1]:.2f}")
 ```
 
 ```{python}
@@ -860,7 +866,7 @@ base = np.median(paths, axis=0)
 effect = pd.DataFrame({
     k: (np.median(v, axis=0) - base)[:, 1:].mean(axis=0)
     for k, v in scen.items()}, index=["PBI", "ingresos"]).T
-print("senda impuesta:", path_x.round(1))
+print("senda:", path_x.round(1))
 effect.round(2)
 ```
 
