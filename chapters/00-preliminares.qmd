@@ -38,8 +38,8 @@ Se puede leer de dos maneras. Quien empieza con Python conviene que lo lea de co
 | Series, fechas y transformaciones | [0.7](#sec-prelim-pandas) | [datos macroeconómicos](01-macro-data.qmd#sec-datos-transformaciones) |
 | Gráficos | [0.8](#sec-prelim-graficos) | todas las figuras |
 | Módulos y clases | [0.9](#sec-prelim-clases) | `macrobook` y `MacroPy`, en todos los capítulos |
-| Normal multivariada, gamma, beta, inversa-Wishart | [0.10](#sec-prelim-distribuciones) | [prior de Minnesota](05-bvar.qmd#sec-bvar-minnesota), [prior de $\Sigma$](05-bvar.qmd#sec-bvar-gibbs), [filtro de Kalman](07-state-space.qmd#sec-estado-kalman) |
-| Monte Carlo y bootstrap | [0.11](#sec-prelim-simulacion) | [bandas](04-svar.qmd#sec-svar-bandas), [densidad predictiva](05-bvar.qmd#sec-bvar-pronostico) |
+| Normal multivariada, gamma, beta, inversa-Wishart | [0.10](#sec-prelim-distribuciones) | [prior de Minnesota](05-bvar.qmd#sec-bvar-minnesota), [prior de $\Sigma$](05-bvar.qmd#sec-bvar-gibbs), [evaluar una densidad](06-forecasting.qmd#sec-pronostico-evaluar), [filtro de Kalman](07-state-space.qmd#sec-estado-kalman) |
+| Monte Carlo y bootstrap | [0.11](#sec-prelim-simulacion) | [bandas](04-svar.qmd#sec-svar-bandas), [densidad predictiva](06-forecasting.qmd#sec-pronostico-densidad), [escenarios](06-forecasting.qmd#sec-pronostico-escenarios) |
 | Bayes y Gibbs | [capítulo 2](02-univariate.qmd#sec-univariado-bayes) | todo el [capítulo 5](05-bvar.qmd), [simulación del estado](07-state-space.qmd#sec-estado-simulacion), [tendencia y ciclo](08-trends-cycles.qmd#sec-tendencias-bayes) |
 
 : Qué herramienta se repasa dónde y en qué capítulo se usa
@@ -643,7 +643,7 @@ El apéndice A de [*Bayesian Data Analysis*](https://sites.stat.columbia.edu/gel
 
 $$ \mathbb{E}[g(x)] \approx \frac{1}{M}\sum_{m=1}^{M} g(x_m), \qquad \text{con error estándar } \frac{\operatorname{sd}(g(x))}{\sqrt{M}} . $$
 
-La ley de los grandes números garantiza la convergencia, y el error se achica con $\sqrt{M}$: para ganar un decimal de precisión hacen falta cien veces más extracciones. Lo mismo vale para cuantiles, probabilidades y cualquier otra característica de la distribución, que es lo que hacen la [densidad predictiva](05-bvar.qmd#sec-bvar-pronostico) y las bandas de todo el libro.
+La ley de los grandes números garantiza la convergencia, y el error se achica con $\sqrt{M}$: para ganar un decimal de precisión hacen falta cien veces más extracciones. Lo mismo vale para cuantiles, probabilidades y cualquier otra característica de la distribución, que es lo que hacen la [densidad predictiva](06-forecasting.qmd#sec-pronostico-densidad) y las bandas de todo el libro.
 
 El ejemplo elegido conecta con el [capítulo 1](01-macro-data.qmd#sec-datos-transformaciones). Si $z \sim N(0, 1)$ es el logaritmo de una variable, la variable es $e^{z}$, y su media no es $e^{\mathbb{E}[z]} = 1$ sino $e^{1/2} \approx 1.649$. Revertir un logaritmo tomando la exponencial de la media devuelve la mediana, no la media.
 

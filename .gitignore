@@ -22,6 +22,7 @@ data/raw/*
 !data/raw/Uhlig2005_Data.xlsx
 !data/raw/peru_mensual_bcrp.csv
 !data/raw/peru_trimestral_bcrp.csv
+!data/raw/peru_macrofiscal_bcrp.csv
 !data/raw/fred_*.csv
 !data/raw/fredmd_2026-07.csv
 data/processed/*
@@ -34,6 +35,7 @@ data/processed/*
 !data/processed/uhlig2005.csv
 !data/processed/peru_monthly.csv
 !data/processed/peru_quarterly.csv
+!data/processed/peru_macrofiscal.csv
 !data/processed/us_daily.csv
 !data/processed/us_monthly.csv
 !data/processed/us_quarterly.csv

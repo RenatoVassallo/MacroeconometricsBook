@@ -49,7 +49,8 @@ FRED = {
     "us_quarterly.csv": ("Q", {"GDPC1": "gdp",
                                "ND000334Q": "gdp_nsa",
                                "GDPPOT": "potential",
-                               "USRECQ": "recession"}),
+                               "USRECQ": "recession",
+                               "NFCI": "nfci"}),
 }
 
 
@@ -69,9 +70,13 @@ def build_fred(freq: str, codes: dict[str, str]) -> pd.DataFrame:
     in the same units (chapter 8); FRED serves it with the CBO
     projection to 2036, which the quarterly table drops. USRECQ, the
     NBER recession indicator by quarter, 1 from the quarter after
-    the peak to the trough, and USREC its monthly version. October
-    2025 is missing in UNRATENSA and CPIAUCNS: the federal shutdown
-    stopped data collection.
+    the peak to the trough, and USREC its monthly version. NFCI, the
+    Chicago Fed National Financial Conditions Index (chapter 6), is
+    weekly; the raw file is FRED's quarterly average of it
+    (`fredgraph.csv?id=NFCI&fq=Quarterly&fam=avg`), positive when
+    conditions are tighter than average. October 2025 is missing in
+    UNRATENSA and CPIAUCNS: the federal shutdown stopped data
+    collection.
     """
     columns = {}
     for code, name in codes.items():
@@ -83,10 +88,11 @@ def build_fred(freq: str, codes: dict[str, str]) -> pd.DataFrame:
     table = pd.DataFrame(columns)
     table.index.name = "date"
     if "recession" in table:
-        # the NBER indicator starts in 1854 (and the CBO potential runs to
-        # 2036): keep the span of the economic series only
-        series = table.drop(columns=[c for c in ("recession", "potential")
-                                     if c in table])
+        # the NBER indicator starts in 1854, the CBO potential runs to
+        # 2036 and the NFCI to the current week: keep the span of the
+        # economic series only
+        extra = ("recession", "potential", "nfci")
+        series = table.drop(columns=[c for c in extra if c in table])
         table = table.loc[series.notna().any(axis=1)]
     return table
 

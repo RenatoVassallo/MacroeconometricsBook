@@ -686,7 +686,7 @@ Nada de esto es causal. Que el bosque use las tasas de interés para pronosticar
 
 ### Intervalos de pronóstico
 
-Todo el capítulo pronostica un número. Un bosque no entrega una densidad predictiva como la de la @sec-bvar-pronostico, y la **predicción conforme** construye intervalos con los errores de una muestra de calibración: el intervalo es el pronóstico más o menos el cuantil $1-\alpha$ de los errores absolutos, y cubre con probabilidad de al menos $1-\alpha$ si las observaciones son intercambiables. En una serie de tiempo no lo son, y la cobertura falla justo cuando cambia la volatilidad. La versión adaptativa de @gibbs2021 corrige el nivel del cuantil en línea según los aciertos recientes, y garantiza la cobertura en promedio de largo plazo sin suponer intercambiabilidad. El @sec-volatilidad modela la volatilidad cambiante de manera explícita.
+Todo el capítulo pronostica un número. Un bosque no entrega una densidad predictiva como la de la @sec-pronostico-densidad, y la **predicción conforme** construye intervalos con los errores de una muestra de calibración: el intervalo es el pronóstico más o menos el cuantil $1-\alpha$ de los errores absolutos, y cubre con probabilidad de al menos $1-\alpha$ si las observaciones son intercambiables. En una serie de tiempo no lo son, y la cobertura falla justo cuando cambia la volatilidad. La versión adaptativa de @gibbs2021 corrige el nivel del cuantil en línea según los aciertos recientes, y garantiza la cobertura en promedio de largo plazo sin suponer intercambiabilidad. El @sec-volatilidad modela la volatilidad cambiante de manera explícita.
 
 ### Redes con estructura económica
 

@@ -328,7 +328,7 @@ Elegir la transformación es elegir qué pregunta se puede responder después. L
 
 : Transformaciones habituales y qué conserva cada una {#tbl-transformaciones}
 
-La primera decisión, niveles frente a diferencias, se discute en el @sec-var-otros: la respuesta depende de si interesan las relaciones de largo plazo y de si las series comparten tendencias estocásticas [@nelson1982]. La segunda, que es la de esta sección, es si trabajar con la variable o con su logaritmo.
+La primera decisión, niveles frente a diferencias, se discute en la @sec-var-otros: la respuesta depende de si interesan las relaciones de largo plazo y de si las series comparten tendencias estocásticas [@nelson1982]. La segunda, que es la de esta sección, es si trabajar con la variable o con su logaritmo.
 
 ### Por qué logaritmos
 

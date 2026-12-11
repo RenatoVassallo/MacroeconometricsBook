@@ -4,87 +4,1020 @@
 ¿Cómo se construye un pronóstico defendible y cómo se sabe, después, si sirvió?
 :::
 
-*Capítulo en preparación. El esqueleto de secciones fija el alcance y el orden de la exposición.*
-
 ::: {.aprendizajes}
-1. La diferencia entre pronóstico puntual y pronóstico por densidad, y por qué un banco central necesita el segundo.
-2. Cómo montar una evaluación pseudo fuera de muestra con ventanas recursivas o móviles sin mirar el futuro.
-3. Qué mide la RECM relativa y qué añade la prueba de Diebold y Mariano.
-4. Cómo se construyen y se comunican los escenarios condicionales.
+1. Ligar el pronóstico óptimo a una función de pérdida: la media bajo pérdida cuadrática, la mediana bajo pérdida absoluta y un cuantil bajo pérdida asimétrica.
+2. Montar una evaluación pseudo fuera de muestra sin mirar el futuro, distinguir el pronóstico iterado del directo y comparar pronósticos con las pruebas de Diebold y Mariano y de Clark y West.
+3. Construir una densidad predictiva y evaluarla con la transformada integral de probabilidad, la puntuación logarítmica y el CRPS.
+4. Comunicar la incertidumbre con abanicos, agregar un balance de riesgos con la normal de dos piezas y estimar la asimetría de los riesgos con regresiones cuantílicas.
+5. Construir escenarios condicionales y saber qué supuesto de identificación hay detrás de cada uno.
 :::
 
-**Requisitos previos.** @sec-var y @sec-bvar.
+**Requisitos previos.** El pronóstico con la forma companion (@sec-univariado-pronostico y @sec-var-pronostico) y el VAR bayesiano del @sec-bvar, cuyo muestreador de Gibbs produce las extracciones que la @sec-pronostico-densidad convierte en una densidad predictiva; la identificación recursiva de la @sec-svar-cholesky para los escenarios; la normal y sus cuantiles ([sección 0.10](00-preliminares.qmd#sec-prelim-distribuciones)).
 
 ::: {.datos-usados}
 | Serie | Fuente | Frecuencia | Transformación |
 |:-------------------------------|:--------|:-----------|:--------------------------|
-| Panel macrofiscal del libro | BCRP | trimestral | var. % interanual |
+| PBI real de EE.UU. (`GDPC1`) | FRED | trimestral | $400\,\Delta \ln$, 1960T1 a 2019T4 |
+| Índice de precios PCE (`PCEPI`) | FRED | mensual, promediado por trimestre | $400\,\Delta \ln$, 1960T1 a 2019T4 |
+| Condiciones financieras (`NFCI`) | FRED, Fed de Chicago | semanal, promediado por trimestre | nivel, 1971T1 a 2019T4 |
+| Precios de exportación (`PN38915BM`) | BCRP | mensual, promediado por trimestre | var. % interanual |
+| PBI real del Perú (`PN02538AQ`) | BCRP | trimestral | var. % interanual |
+| Ingresos corrientes del gobierno general (`PN38689FM`) | BCRP | mensual, promediado por trimestre | var. % interanual, en términos reales |
 
-Los datos crudos se descargan a `data/raw/` y las series construidas quedan en `data/processed/`.
+Las dos primeras series son las del @sec-univariado y sirven para evaluar pronósticos con una muestra larga; el índice de condiciones financieras, positivo cuando el crédito y los mercados están más tensos que en promedio, sirve para medir el riesgo de la cola baja del crecimiento. Las tres series peruanas forman el modelo macrofiscal de una economía exportadora de materias primas: cómo los precios de exportación mueven la actividad y la recaudación. Todas las muestras terminan en 2019, antes de la pandemia, por las razones de la @sec-bvar-otros. Todo está en `data/processed/`.
 :::
 
-## Qué es un buen pronóstico
+## Qué es un buen pronóstico {#sec-pronostico-perdida}
 
-*Por escribir:* función de pérdida, horizonte y el pronóstico óptimo bajo error cuadrático.
+Un pronóstico es una afirmación sobre una variable que todavía no se observa, $y_{t+h}$, hecha con la información disponible en $t$, que llamamos $\mathcal{I}_t$. El horizonte $h$ y el conjunto de información son parte de la definición: el mismo modelo produce pronósticos distintos a uno y a ocho trimestres, y con o sin el dato del último trimestre. Escribimos $\hat y_{t+h|t}$ para el pronóstico puntual y $e_{t+h} = y_{t+h} - \hat y_{t+h|t}$ para su error. Qué número poner en $\hat y_{t+h|t}$ depende de lo que cueste equivocarse.
 
-## Pronóstico por densidad
+::: {#def-pronostico-perdida}
+## Función de pérdida y pronóstico óptimo
 
-*Por escribir:* de la distribución predictiva al gráfico de abanico.
+Una función de pérdida $L(e)$ asigna un costo a cada error, con $L(0) = 0$. El pronóstico óptimo minimiza la pérdida esperada dada la información:
 
-## Diseño de la evaluación
+$$
+\hat y_{t+h|t} = \arg\min_{f}\; \mathbb{E}\big[L(y_{t+h} - f) \mid \mathcal{I}_t\big].
+$$ {#eq-pronostico-optimo}
+:::
 
-*Por escribir:* orígenes, ventanas recursivas y móviles, y el error de mirar el futuro.
+::: {#thm-pronostico-optimo}
+## Pérdida y pronóstico
 
-## Métricas
+Sea $F$ la distribución de $y_{t+h}$ dado $\mathcal{I}_t$. Con pérdida cuadrática, $L(e) = e^2$, el pronóstico óptimo es la media condicional, $\mathbb{E}[y_{t+h} \mid \mathcal{I}_t]$. Con pérdida absoluta, $L(e) = |e|$, es la mediana condicional. Con la pérdida lineal asimétrica
 
-*Por escribir:* RECM y EAM relativos, pérdida logarítmica y CRPS.
+$$
+L_\tau(e) = \big(\tau - \mathbb{1}\{e < 0\}\big)\, e, \qquad 0 < \tau < 1,
+$$ {#eq-pronostico-pinball}
 
-## Comparación formal
+es el cuantil $\tau$ de la distribución, $F^{-1}(\tau)$.
+:::
 
-*Por escribir:* Diebold y Mariano, y sus límites con modelos anidados.
+La tercera parte se demuestra derivando. Como $L_\tau$ cobra $\tau e$ cuando el pronóstico se queda corto y $(1-\tau)|e|$ cuando se pasa, la pérdida esperada es $\tau\int_{f}^{\infty}(y - f)\,dF(y) + (1-\tau)\int_{-\infty}^{f}(f - y)\,dF(y)$, y su derivada respecto de $f$ es $-\tau[1 - F(f)] + (1 - \tau)F(f) = F(f) - \tau$, que se anula en $F(f) = \tau$. La pérdida absoluta es el caso $\tau = 1/2$, multiplicado por dos.
 
-## Calibración
+El resultado tiene tres consecuencias. La primera es que el mejor pronóstico depende de quién lo usa: si quedarse corto con la inflación cuesta el doble que pasarse, el óptimo es el cuantil $2/3$ y no la media, y un pronosticador con un sesgo sistemático puede estar haciendo exactamente lo que le conviene [@granger1969costo; @christoffersen1997]. La segunda es que el pronosticador rara vez conoce la pérdida de quien lo usa, y la salida es entregar la distribución completa $F$, de la que cada usuario extrae el número que le sirve: ése es el argumento a favor del pronóstico por densidad y de los abanicos que publican los bancos centrales. La tercera es que la asimetría de la pérdida, una preferencia, no es lo mismo que la asimetría de los riesgos, una propiedad de $F$; la @sec-pronostico-abanicos trata la segunda. El resto del capítulo usa la pérdida cuadrática para los pronósticos puntuales, como casi toda la literatura, y la combina con medidas que evalúan la densidad entera.
 
-*Por escribir:* PIT y qué hacer cuando las bandas son sistemáticamente estrechas.
+## Evaluar sin mirar el futuro {#sec-pronostico-diseno}
 
-## Combinación de pronósticos
+Un pronóstico se juzga por sus errores fuera de la muestra con la que se estimó, y la única manera de tener muchos errores es simularlos: repetir lo que habría hecho un pronosticador en cada trimestre del pasado, con la información que tenía entonces. La @sec-univariado-pronostico hizo esa comparación sin nombrarla; aquí se escribe el procedimiento.
 
-*Por escribir:* por qué el promedio suele ganar y cuándo no.
+::: {#alg-pronostico-poos}
+1. Elegir el primer origen $t_0$ y los horizontes $h$.
 
-## Escenarios condicionales
+2. Para cada origen $t = t_0, \ldots, T - h$: estimar el modelo sólo con datos hasta $t$, con todos desde el inicio (esquema **recursivo**) o con los últimos $w$ (esquema **móvil**); pronosticar y guardar el error $e_{t+h} = y_{t+h} - \hat y_{t+h|t}$.
 
-*Por escribir:* Waggoner y Zha: imponer una trayectoria a una variable y leer el resto.
+3. Resumir los errores, por ejemplo con la raíz del error cuadrático medio (RECM), y compararlos con los de un pronóstico de referencia evaluado en los mismos orígenes.
 
+Evaluación pseudo fuera de muestra
+:::
+
+El adjetivo *pseudo* reconoce lo que el procedimiento no logra. Los datos de hoy no son los que había en cada origen: el PBI se revisa durante años, y un pronóstico que usa los datos revisados se evalúa con información que nadie tenía [@croushore2001]. Más grave es mirar el futuro por la puerta de atrás: elegir el modelo, los rezagos o los hiperparámetros con la muestra completa y después reportar el error fuera de muestra como si fuera limpio, el error que advierte la @sec-bvar-hiperparametros. Toda decisión debe tomarse dentro del bucle, con la información de cada origen.
+
+La elección entre los dos esquemas no es técnica. El recursivo usa toda la información y es el adecuado si el proceso no cambia; el móvil descarta el pasado lejano y se adapta a cambios estructurales, al costo de estimar con menos datos. Las pruebas tampoco preguntan lo mismo: con el esquema recursivo se evalúa el modelo poblacional, cuyos parámetros convergen [@west1996]; con el móvil, el **método** de pronóstico, incluido el ruido de estimación que nunca desaparece [@giacomini2006]. A horizontes mayores que uno, los errores de orígenes consecutivos comparten choques y están autocorrelacionados, un MA($h-1$) aun si el modelo es correcto, y toda prueba debe usar una varianza que lo tenga en cuenta.
+
+Las aplicaciones de Estados Unidos usan el diseño del @sec-univariado: crecimiento del PBI e inflación PCE trimestrales, anualizados, de 1960T1 a 2019T4, con orígenes desde 1984T4, de modo que el primer trimestre pronosticado es 1985T1. Hay un cambio: el objetivo no es el valor de un trimestre sino el promedio de los próximos $h$,
+
+$$
+z_{t+h} = \frac{1}{h}\sum_{j=1}^{h} y_{t+j},
+$$ {#eq-pronostico-objetivo}
+
+que con $h = 4$ es el crecimiento del año siguiente, lo que reportan los pronosticadores.
+
+```{python}
+#| label: pronostico-setup
+import numpy as np
+import pandas as pd
+
+from macrobook import data_path, forecast as fc
+
+
+def read(name, freq):
+    table = pd.read_csv(data_path(name), index_col="date")
+    table.index = pd.PeriodIndex(table.index, freq=freq)
+    return table
+
+
+def quarter(period):
+    """1985Q1 -> 1985T1, the convention of the prose."""
+    return str(period).replace("Q", "T")
+
+
+def minus(text):
+    """Typographic minus sign for numbers quoted in the text."""
+    return text.replace("-", "−")
+
+
+us_q = read("us_quarterly.csv", "Q")
+us_m = read("us_monthly.csv", "M")
+pce = us_m["pce_price"].resample("Q").mean()
+growth = (400 * np.log(us_q["gdp"]).diff())["1960Q1":"2019Q4"]
+inflation = (400 * np.log(pce).diff())["1960Q1":"2019Q4"]
+series = {"crecimiento": growth, "inflación": inflation}
+
+p = 4                                  # one year of lags
+first = growth.index.get_loc(pd.Period("1985Q1"))
+print(f"T = {len(growth)}, de {growth.index[0]} a "
+      f"{growth.index[-1]}; primer pronóstico: "
+      f"{growth.index[first]}")
+```
+
+Los dos modelos de la sección siguiente usan cuatro rezagos, un año, en lugar de elegirlos en cada origen: la comparación es entre maneras de pronosticar con la misma información, no entre especificaciones.
+
+## Pronósticos iterados y directos {#sec-pronostico-directo}
+
+A un trimestre hay una sola manera de usar un AR($p$). A horizontes mayores hay dos. El pronóstico **iterado** estima la ecuación de un paso,
+
+$$
+y_{t+1} = c + \phi_1 y_t + \cdots + \phi_p y_{t-p+1} + \varepsilon_{t+1},
+$$
+
+y la itera $h$ veces con los choques futuros en cero, como el @alg-pronostico; el promedio de los $h$ valores iterados es el pronóstico de $z_{t+h}$. El pronóstico **directo** proyecta el objetivo sobre la información del origen,
+
+$$
+z_{t+h} = c^{(h)} + \beta^{(h)}_1 y_t + \cdots + \beta^{(h)}_p y_{t-p+1} + v_{t+h},
+$$ {#eq-pronostico-directo}
+
+con una regresión por horizonte, estimada por mínimos cuadrados con los orígenes cuyo objetivo ya se observa, y pronostica con el valor ajustado en el último origen.
+
+Si el AR($p$) describe bien los datos, iterar es eficiente: los $\beta^{(h)}$ son funciones de los $\phi$, que se estiman con todas las observaciones y con un error de un paso sin autocorrelación. Si el modelo está mal especificado, porque le faltan rezagos o porque la dinámica no es lineal, la iteración acumula el error de especificación $h$ veces, mientras que la regresión directa estima la mejor proyección lineal a ese horizonte, sea cual sea el proceso verdadero. El precio es la eficiencia: $v_{t+h}$ es un MA($h-1$) y la muestra útil se acorta en $h$ observaciones [@chevillon2007]. Es la misma tensión que hay entre las respuestas al impulso de un VAR y las proyecciones locales de la @sec-svar-lp, que con información común estiman lo mismo y difieren en sesgo y varianza [@plagborg2021]. @marcellino2006 compararon los dos métodos en 170 series mensuales de Estados Unidos y encontraron que el iterado gana casi siempre, y que la ventaja crece con el horizonte; el directo sólo mejora cuando el iterado se restringe a muy pocos rezagos.
+
+::: {.panel-tabset}
+#### Desde cero (NumPy)
+
+```{python}
+#| label: directo-manual
+def iterated(x, p, h):
+    """Mean of the next h values from an iterated AR(p)."""
+    X = np.column_stack([np.ones(len(x) - p)]
+                        + [x[p - 1 - j: len(x) - 1 - j]
+                           for j in range(p)])
+    beta, *_ = np.linalg.lstsq(X, x[p:], rcond=None)
+    history, path = list(x[-p:]), []
+    for _ in range(h):
+        nxt = beta[0] + beta[1:] @ np.array(history[::-1])
+        path.append(nxt)
+        history = history[1:] + [nxt]
+    return np.mean(path)
+
+
+def direct(x, p, h):
+    """Projection of the mean of the next h values on lags."""
+    origins = range(p - 1, len(x) - h)
+    X = np.array([np.r_[1.0, x[t - p + 1: t + 1][::-1]]
+                  for t in origins])
+    z = np.array([x[t + 1: t + h + 1].mean() for t in origins])
+    beta, *_ = np.linalg.lstsq(X, z, rcond=None)
+    return np.r_[1.0, x[-p:][::-1]] @ beta
+
+
+x = growth.to_numpy()
+print(f"promedio de 2020T1 a 2020T4 desde 2019T4: iterado "
+      f"{iterated(x, p, 4):.2f}, directo {direct(x, p, 4):.2f}")
+```
+
+#### macrobook
+
+```{python}
+#| label: directo-paquete
+print(f"iterado {fc.iterated(x, p, 4):.2f}, "
+      f"directo {fc.direct(x, p, 4):.2f}")
+```
+:::
+
+La función `pseudo_out_of_sample` de `macrobook.forecast` aplica el @alg-pronostico-poos a cualquier método de pronóstico, y la evaluación de los dos métodos en los ocho horizontes tarda menos de un segundo.
+
+```{python}
+#| label: directo-evaluacion
+horizons = range(1, 9)
+errors = {}
+for name, s in series.items():
+    x = s.to_numpy()
+    for h in horizons:
+        origins = range(first - 1, len(x) - h)
+        it, z = fc.pseudo_out_of_sample(
+            x, origins, h, lambda d, k: fc.iterated(d, p, k))
+        di, _ = fc.pseudo_out_of_sample(
+            x, origins, h, lambda d, k: fc.direct(d, p, k))
+        errors[name, h] = {"iterado": z - it, "directo": z - di,
+                           "z": z, "f_directo": di}
+
+
+def rmse(e):
+    return np.sqrt(np.mean(np.square(e)))
+
+
+ratio = pd.DataFrame(
+    {name: [rmse(errors[name, h]["directo"])
+            / rmse(errors[name, h]["iterado"])
+            for h in horizons]
+     for name in series}, index=list(horizons))
+ratio.round(3).T
+```
+
+```{python}
+#| label: fig-pronostico-directo
+#| fig-cap: "RECM del pronóstico directo relativa a la del iterado, por horizonte, para el crecimiento promedio del PBI y la inflación promedio de los próximos $h$ trimestres de Estados Unidos; evaluación recursiva con orígenes de 1984T4 a 2019T4 menos el horizonte. Por encima de uno gana el iterado."
+import matplotlib.pyplot as plt
+
+from macrobook import use_style, figsize, PALETTE, charts
+
+use_style()
+
+fig, ax = plt.subplots(figsize=figsize(0.42))
+for k, name in enumerate(series):
+    ax.plot(list(horizons), ratio[name], lw=1.2,
+            color=PALETTE["shocks"][k],
+            ls=PALETTE["shock_linestyle"][k],
+            marker=PALETTE["shock_marker"][k], ms=3.5,
+            label=name)
+ax.axhline(1.0, color=PALETTE["ink"], lw=0.8)
+ax.set_xlabel("horizonte $h$ (trimestres)")
+ax.set_ylabel("RECM directo / iterado")
+charts.legend_outside(ax, ncol=2)
+plt.show()
+```
+
+```{python}
+#| label: directo-numeros
+#| include: false
+dm8 = {name: fc.dm_test(errors[name, 8]["directo"],
+                        errors[name, 8]["iterado"], 8)
+       for name in series}
+f = {
+    "n_origins": f"{len(errors['crecimiento', 1]['z'])}",
+    "g_ratio8": f"{ratio.loc[8, 'crecimiento']:.3f}",
+    "p_ratio8": f"{ratio.loc[8, 'inflación']:.3f}",
+    "g_gain8": f"{100 * (ratio.loc[8, 'crecimiento'] - 1):.1f}",
+    "p_gain8": f"{100 * (ratio.loc[8, 'inflación'] - 1):.1f}",
+    "g_dm8": f"{dm8['crecimiento'][1]:.2f}",
+    "p_dm8": f"{dm8['inflación'][1]:.2f}",
+}
+assert (ratio.loc[2:] >= 0.995).all().all()
+assert dm8["crecimiento"][1] > 0.1 and dm8["inflación"][1] > 0.1
+```
+
+A un trimestre los dos métodos son idénticos, porque la regresión directa con $h = 1$ es la ecuación del AR. A partir de ahí el iterado gana siempre, y su ventaja crece con el horizonte hasta `{python} f["g_gain8"]` % en el crecimiento y `{python} f["p_gain8"]` % en la inflación a ocho trimestres: es el resultado de @marcellino2006, ahora en dos series. Pero las ventajas son pequeñas, y la prueba de la sección siguiente no distingue ninguna de cero (valores p de `{python} f["g_dm8"]` y `{python} f["p_dm8"]` a ocho trimestres). Con un AR de cuatro rezagos para series trimestrales, la especificación es lo bastante buena como para que la eficiencia de iterar pese más que la robustez de proyectar. El directo se vuelve atractivo cuando el modelo de un paso es más dudoso: con pocos rezagos, con relaciones no lineales o cuando el objetivo a varios trimestres se comporta distinto del de uno, como en la regresión cuantílica de la @sec-pronostico-gar, que es directa por construcción.
+
+## Comparación formal {#sec-pronostico-comparacion}
+
+Una RECM menor no basta para declarar un ganador: con `{python} f["n_origins"]` orígenes, una diferencia de pocos puntos porcentuales puede ser azar. @diebold1995 propusieron tratar la diferencia de pérdidas como una serie de tiempo, $d_t = e_{1,t}^2 - e_{2,t}^2$, y probar si su media es cero:
+
+$$
+DM = \frac{\bar d}{\sqrt{\widehat{\operatorname{lrv}}(d_t)/n}} ,
+$$ {#eq-pronostico-dm}
+
+donde $\widehat{\operatorname{lrv}}$ es un estimador de la varianza de largo plazo, del tipo de Newey y West, que tiene en cuenta la autocorrelación MA($h-1$) de los errores. Bajo la hipótesis de igual precisión, $DM$ es aproximadamente normal. @harvey1997 propusieron multiplicarlo por $\sqrt{[n + 1 - 2h + h(h-1)/n]/n}$ y compararlo con una $t$ con $n - 1$ grados de libertad, una corrección que importa en muestras cortas y horizontes largos; `fc.dm_test` aplica las dos.
+
+La prueba tiene un punto ciego. Cuando un modelo **anida** al otro, como el AR anida a la media histórica, que es un AR con todos los coeficientes de los rezagos en cero, la hipótesis nula dice que los coeficientes adicionales son cero. Pero el modelo grande igual los estima, y ese ruido de estimación hace que su error cuadrático esperado sea *mayor* que el del pequeño aun cuando la nula es cierta: la prueba de Diebold y Mariano está sesgada en contra del modelo grande y rechaza demasiado poco. @clark2007 proponen sumar al error del modelo grande exactamente ese ruido:
+
+$$
+\tilde d_t = e_{1,t}^2 - \big[e_{2,t}^2 - (\hat y_{1,t} - \hat y_{2,t})^2\big],
+$$ {#eq-pronostico-cw}
+
+con el modelo pequeño en 1 y el grande en 2, y probar con una $t$ unilateral si la media de $\tilde d_t$ es positiva. El término $(\hat y_{1,t} - \hat y_{2,t})^2$ es lo que el modelo grande "paga" por estimar parámetros que bajo la nula valen cero.
+
+La aplicación vuelve a los rivales de la @sec-univariado-pronostico: la media histórica para el crecimiento y el promedio de los últimos cuatro trimestres para la inflación [@atkeson2001]. Para que la prueba de Clark y West sea válida, el modelo grande debe anidar al rival a cada horizonte, y la regresión directa lo hace en los dos casos: la media histórica es la @eq-pronostico-directo con los $\beta$ en cero, y el promedio de cuatro trimestres, la misma ecuación sin constante y con los cuatro $\beta$ iguales a $1/4$.
+
+```{python}
+#| label: tbl-pronostico-comparacion
+#| tbl-cap: "AR(4) directo contra el rival de cada serie: RECM del rival en puntos porcentuales, RECM del AR relativa a la del rival, y valores p de las pruebas de Diebold y Mariano (bilateral, con la corrección de Harvey, Leybourne y Newbold) y de Clark y West (unilateral, a favor del AR). Evaluación recursiva, 1985-2019."
+rivals = {"crecimiento": lambda d, k: d.mean(),
+          "inflación": lambda d, k: d[-4:].mean()}
+rows = {}
+for name, s in series.items():
+    x = s.to_numpy()
+    for h in (1, 4, 8):
+        origins = range(first - 1, len(x) - h)
+        b, z = fc.pseudo_out_of_sample(x, origins, h,
+                                       rivals[name])
+        e_b = z - b
+        e_ar = errors[name, h]["directo"]
+        f_ar = errors[name, h]["f_directo"]
+        rows[name, h] = {
+            "RECM rival": rmse(e_b),
+            "AR / rival": rmse(e_ar) / rmse(e_b),
+            "p DM": fc.dm_test(e_ar, e_b, h)[1],
+            "p CW": fc.clark_west(e_b, e_ar, b, f_ar, h)[1]}
+comparison = pd.DataFrame(rows).T
+comparison.index.names = ["serie", "h"]
+comparison.round(3)
+```
+
+```{python}
+#| label: comparacion-numeros
+#| include: false
+c = comparison
+f.update({
+    "g1": f"{c.loc[('crecimiento', 1), 'AR / rival']:.2f}",
+    "g1_dm": f"{c.loc[('crecimiento', 1), 'p DM']:.2f}",
+    "g1_cw": f"{c.loc[('crecimiento', 1), 'p CW']:.3f}",
+    "g4_cw": f"{c.loc[('crecimiento', 4), 'p CW']:.3f}",
+    "g8": f"{c.loc[('crecimiento', 8), 'AR / rival']:.2f}",
+    "p1": f"{c.loc[('inflación', 1), 'AR / rival']:.2f}",
+    "p1_cw": f"{c.loc[('inflación', 1), 'p CW']:.3f}",
+    "p4": f"{c.loc[('inflación', 4), 'AR / rival']:.2f}",
+    "p8": f"{c.loc[('inflación', 8), 'AR / rival']:.2f}",
+    "p4_dm": f"{c.loc[('inflación', 4), 'p DM']:.2f}",
+})
+# bias of the inflation forecasts at four quarters
+x_p = inflation.to_numpy()
+origins = range(first - 1, len(x_p) - 4)
+ao4, z4 = fc.pseudo_out_of_sample(x_p, origins, 4,
+                                  rivals["inflación"])
+bias_ar = errors["inflación", 4]["directo"].mean()
+f["bias_ar"] = f"{-bias_ar:.1f}"
+f["bias_ao"] = f"{abs((z4 - ao4).mean()):.1f}"
+f["mean_1985"] = f"{x_p[:first].mean():.1f}"
+assert bias_ar < -0.2 and abs((z4 - ao4).mean()) < 0.15
+assert c.loc[("crecimiento", 1), "p DM"] > 0.1
+assert c.loc[("crecimiento", 1), "p CW"] < 0.05
+assert c.loc[("inflación", 4), "AR / rival"] > 1
+assert c.loc[("inflación", 8), "AR / rival"] > 1
+```
+
+El crecimiento ilustra el punto ciego. A un trimestre el AR reduce la RECM de la media histórica a `{python} f["g1"]` de su valor, y la prueba de Diebold y Mariano no lo distingue del azar (valor p de `{python} f["g1_dm"]`); la de Clark y West, que corrige el sesgo del modelo anidado, sí (`{python} f["g1_cw"]`), y lo mismo a cuatro trimestres (`{python} f["g4_cw"]`). A ocho trimestres la ventaja desaparece (`{python} f["g8"]`): con la memoria corta del crecimiento, a dos años lo mejor es volver al promedio. La inflación cuenta la historia de @atkeson2001 y de @stockwatson2007. El AR gana a un trimestre (`{python} f["p1"]`, con un valor p de Clark y West de `{python} f["p1_cw"]`), pero a uno y dos años pierde contra el promedio de los últimos cuatro trimestres (`{python} f["p4"]` y `{python} f["p8"]`): desde mediados de los ochenta la inflación de Estados Unidos se comportó como una caminata aleatoria más ruido, y un AR estimado desde 1960 revierte hacia una media histórica, de `{python} f["mean_1985"]` % en 1985, que ya no era la relevante. Sus pronósticos a un año superan en promedio a la inflación observada en `{python} f["bias_ar"]` puntos; los del promedio de cuatro trimestres se desvían en `{python} f["bias_ao"]`. Las dos pruebas dicen que esa pérdida es apenas significativa (valor p de Diebold y Mariano de `{python} f["p4_dm"]` a cuatro trimestres), y la conclusión honesta es la de la tabla: ninguno de los dos domina con claridad.
+
+::: {.cuidado}
+Una prueba de precisión predictiva compara dos pronósticos en una muestra de evaluación concreta, no dos modelos en abstracto. Con otra ventana el resultado puede invertirse, y la ventaja suele concentrarse en pocos episodios. Antes de declarar un ganador conviene graficar la diferencia acumulada de pérdidas, $\sum_{s \le t} d_s$, que muestra en qué trimestres se ganó o se perdió.
+:::
+
+## Pronóstico por densidad {#sec-pronostico-densidad}
+
+Un pronóstico por densidad no es un número con una banda pegada después: es una distribución para cada horizonte, la **densidad predictiva** $p(\mathbf{y}_{T+1:T+h} \mid \mathbf{y}_{1:T})$. En un VAR bayesiano sale casi gratis del muestreador de Gibbs del @sec-bvar, simulando hacia adelante con cada extracción de la posterior y con choques nuevos en cada trimestre.
+
+::: {#alg-predictiva}
+Para cada extracción $(b^{(m)}, \Sigma^{(m)})$ de la posterior, $m = 1, \ldots, M$:
+
+1. Poner las últimas $p$ observaciones como estado inicial.
+
+2. Para $j = 1, \ldots, h$, extraer $\mathbf{u}^{(m)}_{T+j} \sim N(0, \Sigma^{(m)})$ e iterar el VAR con los coeficientes $b^{(m)}$.
+
+Al final se tienen $M$ trayectorias completas. Sus percentiles en cada horizonte son las bandas del pronóstico, y cualquier otra característica de la distribución, como la probabilidad de que el crecimiento sea negativo, es la proporción de trayectorias que la cumplen.
+
+Densidad predictiva de un VAR bayesiano
+:::
+
+La diferencia con el intervalo de la @sec-var-pronostico es que aquí la incertidumbre de los parámetros está dentro: cada trayectoria usa un modelo distinto, extraído de la posterior. Por la ley de la varianza total, la varianza predictiva es la suma de dos términos,
+
+$$
+\operatorname{Var}(\mathbf{y}_{T+h} \mid \mathbf{y}_{1:T}) = \mathbb{E}_m\big[\operatorname{ECM}^{(m)}_h\big] + \operatorname{Var}_m\big(\hat{\mathbf{y}}^{(m)}_{T+h|T}\big),
+$$ {#eq-pronostico-varianza-total}
+
+el error cuadrático medio de los choques futuros, promediado sobre las extracciones, y la dispersión entre extracciones de los pronósticos puntuales. El intervalo frecuentista sólo tiene el primero, evaluado en $\hat B$ y $\hat\Sigma$.
+
+La aplicación es el modelo macrofiscal del Perú: el crecimiento interanual de los precios de exportación $x_t$, del PBI $y_t$ y de los ingresos corrientes del gobierno general $r_t$, en un VAR(2) estimado de 2002T2, el primer año de las metas de inflación, a 2017T4, y pronosticado para 2018 y 2019. El prior es el de Minnesota con $\lambda_1 = 0.2$ y $\delta_i = 0.5$: las tasas interanuales son persistentes por construcción, porque comparten tres trimestres con la del trimestre anterior, pero revierten a su media.
+
+```{python}
+#| label: densidad-setup
+from macrobook import bvar, var
+
+macro = read("peru_macrofiscal.csv", "Q")
+yoy = 100 * (macro / macro.shift(4) - 1)
+yoy = yoy.rename(columns={"export_prices": "x", "gdp": "y",
+                          "revenue": "r"})["2002Q2":"2019Q4"]
+train, actual = yoy[:"2017Q4"], yoy["2018Q1":]
+y_pe = train.to_numpy()
+n_pe, p_pe, h_pe = 3, 2, 8
+
+b0, H = bvar.minnesota_prior(y_pe, p_pe, delta=0.5,
+                             lam=(0.2, 0.5, 1.0, 1e5))
+draws_b, draws_S = bvar.gibbs(y_pe, p_pe, b0, H, draws=6000,
+                              burn=2000, seed=1)
+paths = bvar.predictive_draws(draws_b, draws_S, y_pe, p_pe,
+                              h=h_pe, seed=2)
+
+# shocks only: the error variance at the posterior mean
+k_pe = n_pe * p_pe + 1
+B_mean = draws_b.mean(axis=0).reshape((k_pe, n_pe), order="F")
+_, var_shocks = var.forecast(y_pe, B_mean, draws_S.mean(axis=0),
+                             p_pe, h_pe)
+sd = pd.DataFrame({"predictiva": paths[:, -1].std(axis=0),
+                   "sólo choques": np.sqrt(var_shocks[-1])},
+                  index=["x", "y", "r"])
+print(f"{len(train)} trimestres; {len(draws_b)} extracciones")
+sd.round(2)
+```
+
+```{python}
+#| label: fig-pronostico-abanico
+#| fig-cap: "Densidad predictiva del modelo macrofiscal del Perú estimado hasta 2017T4: mediana y bandas al 68 % y 95 % para 2018 y 2019, con los datos observados en esos años como puntos, que no entraron en la estimación. Variaciones porcentuales interanuales."
+levels = [2.5, 16, 50, 84, 97.5]
+qf = np.percentile(paths, levels, axis=0)
+titles = {"x": "precios de exportación", "y": "PBI",
+          "r": "ingresos fiscales"}
+hist = train["2012Q1":]
+hist_dates = hist.index.to_timestamp(how="end")
+fc_dates = actual.index.to_timestamp(how="end")
+edges = np.r_[hist_dates[-1:], fc_dates]
+
+fig, axes = plt.subplots(3, 1, figsize=figsize(1.05),
+                         sharex=True)
+for i, (ax, name) in enumerate(zip(axes, titles)):
+    last = y_pe[-1, i]
+    q = qf[:, :, i]
+    bands = [(np.r_[last, q[0]], np.r_[last, q[4]]),
+             (np.r_[last, q[1]], np.r_[last, q[3]])]
+    charts.fan_chart(ax, hist_dates, hist[name], edges, bands,
+                     np.r_[last, q[2]], realized=actual[name],
+                     dates_realized=fc_dates,
+                     band_labels=["95 %", "68 %"])
+    charts.zero_line(ax)
+    ax.set_title(titles[name], fontsize=9)
+charts.year_ticks(axes[-1], every=1)
+charts.legend_outside(axes[0], ncol=5)
+plt.show()
+```
+
+```{python}
+#| label: densidad-numeros
+#| include: false
+obs = actual.to_numpy()
+inside68 = ((obs >= qf[1]) & (obs <= qf[3])).sum(axis=0)
+inside95 = ((obs >= qf[0]) & (obs <= qf[4])).sum(axis=0)
+extra = 100 * (sd["predictiva"] / sd["sólo choques"] - 1)
+f.update({
+    "sd_y1": f"{paths[:, 0, 1].std():.1f}",
+    "sd_y8": f"{paths[:, -1, 1].std():.1f}",
+    "sd_x1": f"{paths[:, 0, 0].std():.0f}",
+    "sd_x8": f"{paths[:, -1, 0].std():.0f}",
+    "extra_min": f"{extra.min():.0f}",
+    "extra_max": f"{extra.max():.0f}",
+    "y_mean_train": f"{train['y'].mean():.1f}",
+    "y_med_2019": f"{qf[2, -1, 1]:.1f}",
+    "y_obs_2019": f"{obs[-1, 1]:.1f}",
+    "y_in68": f"{inside68[1]}", "y_in95": f"{inside95[1]}",
+    "x_in68": f"{inside68[0]}", "r_in95": f"{inside95[2]}",
+})
+assert inside95[1] == 8 and qf[2, -1, 1] > obs[-1, 1] + 2
+```
+
+La densidad se abre con el horizonte porque los choques se acumulan: el desvío estándar del crecimiento del PBI pasa de `{python} f["sd_y1"]` puntos a un trimestre a `{python} f["sd_y8"]` a dos años, y el de los precios de exportación, de `{python} f["sd_x1"]` a `{python} f["sd_x8"]`. La incertidumbre de los parámetros, la diferencia entre la densidad predictiva y la que sólo tiene choques, agrega entre `{python} f["extra_min"]` y `{python} f["extra_max"]` % al desvío estándar a dos años: poco, porque el prior disciplina a un modelo con siete coeficientes por ecuación.
+
+La comparación con lo que pasó es la lectura que importa. El PBI cae dentro de la banda al 95 % en los `{python} f["y_in95"]` trimestres, pero sólo `{python} f["y_in68"]` dentro de la de 68 %: el modelo, estimado con el ciclo de 2002 a 2017, cuyo crecimiento promedio fue `{python} f["y_mean_train"]` %, esperaba que la economía volviera a crecer `{python} f["y_med_2019"]` % a fines de 2019, y el crecimiento observado fue `{python} f["y_obs_2019"]` %. La banda al 95 % sí contenía lo que pasó, y para eso está. Ocho trimestres no alcanzan para juzgar una densidad; la sección siguiente lo hace con una muestra larga.
+
+## Evaluar una densidad {#sec-pronostico-evaluar}
+
+Un pronóstico puntual se evalúa con su error. Una densidad, con la probabilidad que le asignó a lo que efectivamente ocurrió, y hay dos maneras complementarias de medirlo.
+
+La primera es la **calibración**: si la densidad es correcta, los eventos a los que asigna probabilidad 0.1 deberían ocurrir una de cada diez veces. La herramienta es la transformada integral de probabilidad, el PIT,
+
+$$
+\operatorname{PIT}_{t+1} = \hat F_{t+1|t}(y_{t+1}),
+$$ {#eq-pronostico-pit}
+
+la probabilidad que la densidad pronosticada asignaba a valores menores o iguales que el observado. Si la densidad coincide con la verdadera, $\operatorname{PIT}_{t+1}$ es uniforme en $(0, 1)$ e independiente en el tiempo a un paso [@rosenblatt1952; @diebold1998]. El histograma de los PIT es un diagnóstico de forma: con forma de U, las bandas son demasiado angostas y los datos caen en las colas; con forma de joroba, son demasiado anchas; inclinado hacia un lado, el centro está sesgado.
+
+La segunda son las **reglas de puntuación**, que resumen calibración y precisión en un solo número. La puntuación logarítmica es el logaritmo de la densidad pronosticada evaluada en el dato, $\log \hat f_{t+1|t}(y_{t+1})$, mayor cuanto mejor. El CRPS mide la distancia entre la distribución pronosticada y el escalón que salta en el dato,
+
+$$
+\operatorname{CRPS}(\hat F, y) = \int_{-\infty}^{\infty} \big(\hat F(z) - \mathbb{1}\{y \le z\}\big)^2 dz = \mathbb{E}|X - y| - \tfrac{1}{2}\mathbb{E}|X - X'| ,
+$$ {#eq-pronostico-crps}
+
+con $X$ y $X'$ extracciones independientes de $\hat F$; está en las unidades de la variable, menor cuanto mejor, y para un pronóstico puntual se reduce al error absoluto. Las dos son **propias**: su valor esperado se optimiza pronosticando la densidad verdadera, de modo que no premian ni bandas artificialmente angostas ni artificialmente anchas [@gneiting2007]. El principio que las ordena es el de @gneiting2007calibracion: maximizar la precisión de la densidad, sujeto a que esté calibrada.
+
+La aplicación vuelve al crecimiento de Estados Unidos con el AR(4) y su densidad normal a un trimestre, $N(\hat y_{t+1|t}, \hat\sigma^2_t)$, con $\hat\sigma_t$ el desvío de los residuos estimado en cada origen. Se comparan los dos esquemas de la @sec-pronostico-diseno: el recursivo, que estima con todo desde 1960, y uno móvil, que usa los últimos veinte años.
+
+```{python}
+#| label: densidad-evaluacion
+from scipy import stats
+
+
+def normal_ar(x, p):
+    """Mean and residual sd of the one-step AR(p) forecast."""
+    X = np.column_stack([np.ones(len(x) - p)]
+                        + [x[p - 1 - j: len(x) - 1 - j]
+                           for j in range(p)])
+    beta, *_ = np.linalg.lstsq(X, x[p:], rcond=None)
+    resid = x[p:] - X @ beta
+    s = np.sqrt(resid @ resid / (len(resid) - X.shape[1]))
+    return beta[0] + beta[1:] @ x[-p:][::-1], s
+
+
+x = growth.to_numpy()
+origins = np.arange(first - 1, len(x) - 1)
+realized = x[origins + 1]
+density = {}
+for scheme, window in {"recursivo": None, "móvil": 80}.items():
+    moments = np.array([normal_ar(
+        x[(0 if window is None else t + 1 - window): t + 1], p)
+        for t in origins])
+    mu, s = moments[:, 0], moments[:, 1]
+    density[scheme] = {
+        "pit": stats.norm.cdf(realized, mu, s),
+        "RECM": rmse(realized - mu),
+        "desvío medio": s.mean(),
+        "cobertura 68 %": np.mean(np.abs(realized - mu) < s),
+        "cobertura 95 %": np.mean(np.abs(realized - mu)
+                                  < 1.96 * s),
+        "log score": stats.norm.logpdf(realized, mu, s).mean(),
+        "CRPS": fc.crps_normal(realized, mu, s).mean()}
+table = pd.DataFrame(density).drop(index="pit")
+table.astype(float).round(3)
+```
+
+```{python}
+#| label: fig-pronostico-pit
+#| fig-cap: "Histograma de los PIT de la densidad normal del AR(4) para el crecimiento del PBI de Estados Unidos a un trimestre, 1985T1 a 2019T4, con estimación recursiva desde 1960 (izquierda) y con una ventana móvil de veinte años (derecha). La línea horizontal es la frecuencia de una densidad bien calibrada."
+fig, axes = plt.subplots(1, 2, figsize=figsize(0.38),
+                         sharey=True)
+expected = len(realized) / 10
+for ax, scheme in zip(axes, density):
+    ax.hist(density[scheme]["pit"], bins=10, range=(0, 1),
+            color=PALETTE["accent"], alpha=0.55, lw=0)
+    ax.axhline(expected, color=PALETTE["ink"], lw=0.9,
+               ls=(0, (4, 2)))
+    ax.set_title(scheme, fontsize=9)
+    ax.set_xlabel("PIT")
+axes[0].set_ylabel("trimestres")
+plt.show()
+```
+
+```{python}
+#| label: evaluacion-numeros
+#| include: false
+rec, mov = density["recursivo"], density["móvil"]
+middle = np.mean(np.abs(rec["pit"] - 0.5) < 0.2)
+f.update({
+    "rec_sd": f"{rec['desvío medio']:.1f}",
+    "rec_rmse": f"{rec['RECM']:.1f}",
+    "rec_c68": f"{100 * rec['cobertura 68 %']:.0f}",
+    "rec_c95": f"{100 * rec['cobertura 95 %']:.0f}",
+    "mov_sd": f"{mov['desvío medio']:.1f}",
+    "mov_c68": f"{100 * mov['cobertura 68 %']:.0f}",
+    "rec_mid": f"{100 * middle:.0f}",
+    "rec_crps": f"{rec['CRPS']:.2f}",
+    "mov_crps": f"{mov['CRPS']:.2f}",
+    "rec_ls": minus(f"{rec['log score']:.2f}"),
+    "mov_ls": minus(f"{mov['log score']:.2f}"),
+    "sd_pre": f"{growth[:'1984Q4'].std():.1f}",
+    "sd_post": f"{growth['1985Q1':].std():.1f}",
+})
+assert rec["desvío medio"] > 1.4 * rec["RECM"]
+assert rec["cobertura 68 %"] > 0.85
+assert mov["cobertura 68 %"] < rec["cobertura 68 %"]
+assert mov["log score"] > rec["log score"]
+```
+
+El resultado es nítido. Con la estimación recursiva, el desvío estándar de la densidad promedia `{python} f["rec_sd"]` puntos, cuando el error efectivo del pronóstico tiene una RECM de `{python} f["rec_rmse"]`: las bandas al 68 % contienen el dato en el `{python} f["rec_c68"]` % de los trimestres y las de 95 %, en el `{python} f["rec_c95"]` %. El histograma de los PIT tiene la joroba de una densidad demasiado ancha, con el `{python} f["rec_mid"]` % de los PIT entre 0.3 y 0.7, donde una densidad calibrada pondría el 40 %. La causa es conocida: el desvío estándar del crecimiento trimestral del PBI de Estados Unidos pasó de `{python} f["sd_pre"]` puntos entre 1960 y 1984 a `{python} f["sd_post"]` entre 1985 y 2019, la Gran Moderación, y un modelo que estima una sola varianza con datos desde 1960 sigue pronosticando la incertidumbre de los setenta. La ventana móvil olvida parte de ese pasado y mejora todas las medidas: el desvío baja a `{python} f["mov_sd"]`, la cobertura al 68 % a `{python} f["mov_c68"]` %, la puntuación logarítmica sube de `{python} f["rec_ls"]` a `{python} f["mov_ls"]` y el CRPS baja de `{python} f["rec_crps"]` a `{python} f["mov_crps"]`. Sigue siendo demasiado ancha, porque veinte años desde 1985 todavía incluyen los primeros ochenta. La solución de fondo es dejar que la varianza cambie dentro del modelo, con volatilidad estocástica, y @clark2011 muestra que eso calibra las densidades de un VAR bayesiano; es el tema del @sec-volatilidad.
+
+## Abanicos y asimetrías {#sec-pronostico-abanicos}
+
+El gráfico de abanico, la forma estándar de publicar una densidad predictiva, lo introdujo el Banco de Inglaterra en su Informe de Inflación de febrero de 1996 [@britton1998], y el BCRP lo usa en sus Reportes de Inflación [@vega2003; @winkelried2012]. Un abanico es la proyección en dos dimensiones de una densidad en tres: el horizonte, el valor de la variable y la probabilidad. Las convenciones varían y conviene leer la nota al pie: este libro sombrea bandas centrales al 68 % y 95 %, las que dejan la misma probabilidad en cada cola; el Banco de Inglaterra sombrea bandas de 10 % de probabilidad cada una, hasta el 90 %, construidas alrededor de la moda, y el BCRP bandas de 5 %, también hasta el 90 % [@vega2003; @winkelried2012]. En todos los casos, el abanico muestra la incertidumbre **según el modelo**, que no es toda la incertidumbre: no incluye la de haber elegido ese modelo, y la @sec-pronostico-evaluar acaba de mostrar que puede estar mal calibrada.
+
+### El balance de riesgos {#sec-pronostico-balance}
+
+Las densidades de la sección anterior son simétricas porque los choques del VAR son normales. Los bancos centrales publican además un **balance de riesgos**: el juicio de que los riesgos sobre la proyección central no son simétricos, porque hay escenarios alternativos más probables de un lado que del otro. La distribución que lo formaliza en los abanicos del Banco de Inglaterra y del BCRP es la normal de dos piezas [@john1982; @wallis1999; @vega2003].
+
+::: {#def-pronostico-dos-piezas}
+## Normal de dos piezas
+
+Con moda $m$ y escalas $\sigma_1$ a la izquierda y $\sigma_2$ a la derecha, la densidad es
+
+$$
+f(y) = \begin{cases}
+\dfrac{2}{\sigma_1 + \sigma_2}\,\phi\!\left(\dfrac{y - m}{\sigma_1}\right) & y < m, \\[1.2em]
+\dfrac{2}{\sigma_1 + \sigma_2}\,\phi\!\left(\dfrac{y - m}{\sigma_2}\right) & y \ge m,
+\end{cases}
+$$ {#eq-pronostico-dos-piezas}
+
+con $\phi$ la densidad normal estándar: dos mitades de normales con escalas distintas, reescaladas para que se unan en la moda. La probabilidad de quedar por debajo de la moda es $\sigma_1/(\sigma_1 + \sigma_2)$, la media es $m + \sqrt{2/\pi}\,(\sigma_2 - \sigma_1)$ y la varianza es $(1 - 2/\pi)(\sigma_2 - \sigma_1)^2 + \sigma_1\sigma_2$.
+:::
+
+Con $\sigma_1 = \sigma_2$ es la normal. Con $\sigma_1 > \sigma_2$ la cola izquierda es más larga, la mayor parte de la probabilidad queda por debajo de la moda y la media cae por debajo de ella: un balance de riesgos a la baja. La moda sigue siendo la proyección central que el banco comunica, el escenario más probable, mientras que la media incorpora los riesgos. Para un balance dado, la clase `TwoPieceNormal` de `macrobook.forecast` elige las dos escalas de modo que la probabilidad debajo de la moda sea la deseada y la varianza sea la de la densidad del modelo: el balance mueve probabilidad de un lado al otro sin cambiar la incertidumbre total.
+
+La aplicación toma la densidad del PBI de la @fig-pronostico-abanico, con su mediana como moda y su desvío estándar en cada horizonte, y le impone un balance a la baja: probabilidad de 60 % de que el crecimiento quede por debajo de la proyección central, en todos los horizontes.
+
+```{python}
+#| label: dos-piezas
+prob_below = 0.6
+center = np.percentile(paths[:, :, 1], 50, axis=0)
+spread = paths[:, :, 1].std(axis=0)
+probs = [0.025, 0.16, 0.84, 0.975]
+neutral = np.array([
+    fc.TwoPieceNormal.from_balance(m, s, 0.5).ppf(probs)
+    for m, s in zip(center, spread)])
+skewed = [fc.TwoPieceNormal.from_balance(m, s, prob_below)
+          for m, s in zip(center, spread)]
+downside = np.array([d.ppf(probs) for d in skewed])
+print(f"última columna, h = 8: escalas {skewed[-1].s1:.2f} y "
+      f"{skewed[-1].s2:.2f}; media {skewed[-1].mean():.2f} "
+      f"contra moda {center[-1]:.2f}")
+```
+
+```{python}
+#| label: fig-pronostico-dos-piezas
+#| fig-cap: "El crecimiento del PBI del Perú de la @fig-pronostico-abanico con un balance de riesgos neutral (izquierda) y a la baja, con probabilidad de 60 % de quedar por debajo de la moda (derecha). La moda, la línea discontinua, es la misma; la varianza en cada horizonte también. Bandas centrales al 68 % y 95 % de la normal de dos piezas."
+fig, axes = plt.subplots(1, 2, figsize=figsize(0.40),
+                         sharey=True)
+last = y_pe[-1, 1]
+recent_y = train["y"]["2015Q1":]
+recent_dates = recent_y.index.to_timestamp(how="end")
+for ax, q, title in zip(axes, (neutral, downside),
+                        ("neutral", "a la baja")):
+    bands = [(np.r_[last, q[:, 0]], np.r_[last, q[:, 3]]),
+             (np.r_[last, q[:, 1]], np.r_[last, q[:, 2]])]
+    charts.fan_chart(ax, recent_dates, recent_y, edges, bands,
+                     np.r_[last, center],
+                     band_labels=["95 %", "68 %"])
+    ax.set_title(title, fontsize=9)
+    charts.year_ticks(ax, every=1)
+charts.legend_outside(axes[0], ncol=4)
+plt.show()
+```
+
+```{python}
+#| label: dos-piezas-numeros
+#| include: false
+last_neutral = fc.TwoPieceNormal.from_balance(center[-1],
+                                               spread[-1], 0.5)
+gap = center[-1] - skewed[-1].mean()
+gap_median = center[-1] - skewed[-1].ppf(0.5)
+below3 = [float(d.cdf(3.0)) for d in (last_neutral, skewed[-1])]
+f.update({
+    "tp_gap": f"{gap:.1f}", "tp_med": f"{gap_median:.1f}",
+    "tp_p3_n": f"{100 * below3[0]:.0f}",
+    "tp_p3_d": f"{100 * below3[1]:.0f}",
+})
+assert gap > gap_median > 0 and below3[1] > below3[0]
+```
+
+El balance mueve la distribución hacia abajo sin tocar la moda. A dos años, la media queda `{python} f["tp_gap"]` puntos por debajo de la moda y la mediana `{python} f["tp_med"]`, y la probabilidad de que el crecimiento sea menor que 3 % sube de `{python} f["tp_p3_n"]` % a `{python} f["tp_p3_d"]` %: el número que se comunica no cambia, pero sí lo que debería esperar quien se preocupa por un crecimiento bajo. El balance no es un resultado del modelo sino un juicio que se le agrega, y su credibilidad depende de que se pueda explicar con escenarios concretos. La alternativa es estimar la asimetría con los datos.
+
+### Crecimiento en riesgo {#sec-pronostico-gar}
+
+@adrian2019 documentaron un hecho que un VAR lineal con choques normales no puede reproducir: cuando las condiciones financieras se endurecen, la distribución del crecimiento futuro no se desplaza entera, sino que su cola baja se estira mientras la alta casi no se mueve. La herramienta es la **regresión cuantílica** de @koenker1978, que estima directamente el cuantil $\tau$ del crecimiento del próximo trimestre como función lineal de la información de hoy,
+
+$$
+Q_\tau(y_{t+1} \mid \mathbf{x}_t) = \beta_{0,\tau} + \beta_{1,\tau}\,\text{NFCI}_t + \beta_{2,\tau}\,y_t ,
+$$ {#eq-pronostico-cuantilica}
+
+minimizando la pérdida $L_\tau$ de la @eq-pronostico-pinball en lugar de la cuadrática. Por el @thm-pronostico-optimo, el ajuste es el pronóstico óptimo de quien tiene esa pérdida, y con un $\tau$ distinto por cuantil los coeficientes pueden diferir entre la cola baja y la alta: si $\beta_{1,0.05}$ es mucho más negativo que $\beta_{1,0.95}$, las condiciones financieras importan para el riesgo y no sólo para el centro. Es un pronóstico directo, en el sentido de la @sec-pronostico-directo, porque proyecta el objetivo sobre la información del origen sin un modelo de un paso que iterar.
+
+```{python}
+#| label: gar-regresiones
+import statsmodels.api as sm
+
+growth_all = 400 * np.log(us_q["gdp"]).diff()
+frame = pd.DataFrame({
+    "z": growth_all.shift(-1), "nfci": us_q["nfci"],
+    "y": growth_all}).loc["1971Q1":"2019Q3"]
+X_gar = sm.add_constant(frame[["nfci", "y"]])
+taus = np.round(np.arange(0.05, 0.96, 0.05), 2)
+fits = {tau: sm.QuantReg(frame["z"], X_gar).fit(q=tau)
+        for tau in taus}
+ols = sm.OLS(frame["z"], X_gar).fit()
+coef = pd.DataFrame({
+    "NFCI": [fits[t].params["nfci"] for t in taus],
+    "inferior": [fits[t].conf_int(0.1).loc["nfci", 0]
+                 for t in taus],
+    "superior": [fits[t].conf_int(0.1).loc["nfci", 1]
+                 for t in taus]}, index=taus)
+print(f"{len(frame)} trimestres, {frame.index[0]} a "
+      f"{frame.index[-1]}; MCO: {ols.params['nfci']:.2f}")
+coef.loc[[0.05, 0.25, 0.5, 0.75, 0.95]].round(2)
+```
+
+```{python}
+#| label: fig-pronostico-gar-coef
+#| fig-cap: "Coeficiente del índice de condiciones financieras en la regresión cuantílica del crecimiento del PBI de Estados Unidos del trimestre siguiente, por cuantil, con banda al 90 %, y el coeficiente de mínimos cuadrados como referencia. Muestra de 1971T1 a 2019T3."
+fig, ax = plt.subplots(figsize=figsize(0.42))
+ax.fill_between(taus, coef["inferior"], coef["superior"],
+                color=PALETTE["bands"][1], lw=0, label="90 %")
+ax.plot(taus, coef["NFCI"], color=PALETTE["accent_dark"],
+        lw=1.3, marker="o", ms=3, label="regresión cuantílica")
+ax.axhline(ols.params["nfci"], color=PALETTE["steel"], lw=1.0,
+           ls=(0, (4, 2)), label="MCO")
+charts.zero_line(ax)
+ax.set_xlabel("cuantil $\\tau$")
+ax.set_ylabel("efecto de un punto del NFCI")
+charts.legend_outside(ax, ncol=3)
+plt.show()
+```
+
+```{python}
+#| label: gar-numeros
+#| include: false
+fitted5 = pd.DataFrame({t: fits[t].predict(X_gar)
+                        for t in (0.05, 0.25, 0.5, 0.75, 0.95)})
+crossings = int((fitted5.diff(axis=1).iloc[:, 1:] < 0)
+                .any(axis=1).sum())
+f.update({
+    "gar_T": f"{len(frame)}",
+    "b05": f"{-coef.loc[0.05, 'NFCI']:.2f}",
+    "b50": f"{-coef.loc[0.5, 'NFCI']:.2f}",
+    "nfci_sd": f"{frame['nfci'].std():.2f}",
+    "cross": f"{crossings}",
+    "b95": minus(f"{coef.loc[0.95, 'NFCI']:.2f}"),
+    "b95_lo": minus(f"{coef.loc[0.95, 'inferior']:.2f}"),
+    "b95_hi": minus(f"{coef.loc[0.95, 'superior']:.2f}"),
+    "b_ols": minus(f"{ols.params['nfci']:.2f}"),
+})
+assert coef.loc[0.05, "superior"] < 0
+assert coef.loc[0.95, "inferior"] < 0
+assert coef.loc[0.95, "superior"] > 0
+assert coef.loc[0.05, "NFCI"] < 2 * coef.loc[0.5, "NFCI"]
+```
+
+El patrón es el de @adrian2019. Un punto más del índice, cuyo desvío estándar en la muestra es `{python} f["nfci_sd"]`, baja el percentil 5 del crecimiento del trimestre siguiente en `{python} f["b05"]` puntos y la mediana en `{python} f["b50"]`, mientras que el percentil 95 apenas se mueve (`{python} f["b95"]`, con una banda de `{python} f["b95_lo"]` a `{python} f["b95_hi"]`). Mínimos cuadrados, que estima el efecto sobre la media, promedia esas respuestas en un coeficiente de `{python} f["b_ols"]` y esconde la asimetría. Las condiciones financieras informan sobre todo del riesgo de que las cosas salgan muy mal.
+
+Los cuantiles ajustados dan una distribución por trimestre, pero sólo en cinco puntos. @adrian2019 los interpolan con la $t$ asimétrica de @azzalini2003, que tiene cuatro parámetros, posición, escala, asimetría $\alpha$ y grados de libertad $\nu$, y que se elige de modo que sus cuantiles 5, 25, 75 y 95 coincidan con los de las regresiones. Con $\alpha < 0$ la cola izquierda es más larga; con $\alpha = 0$ es la $t$ de Student.
+
+```{python}
+#| label: gar-densidades
+quantile_fit = pd.DataFrame(
+    {tau: fits[tau].predict(X_gar) for tau in taus})
+dates_gar = [pd.Period(d) for d in ("2006Q4", "2008Q3",
+                                     "2008Q4")]
+info = pd.DataFrame({"nfci": us_q["nfci"], "y": growth_all})
+X_last = sm.add_constant(info.loc[dates_gar],
+                         has_constant="add")
+cond_q = pd.DataFrame({tau: fits[tau].predict(X_last)
+                       for tau in (0.05, 0.25, 0.75, 0.95)})
+skew = {d: fc.fit_skew_t(cond_q.loc[d].to_dict())
+        for d in dates_gar}
+pd.DataFrame(skew).T.round(2)
+```
+
+```{python}
+#| label: fig-pronostico-gar
+#| fig-cap: "Arriba: percentiles 5, 50 y 95 del crecimiento del PBI de Estados Unidos del trimestre siguiente según las regresiones cuantílicas, y el crecimiento observado, con las recesiones del NBER sombreadas. Abajo: la densidad $t$ asimétrica ajustada a los cuantiles en 2006T4 y 2008T3, y como marca el crecimiento observado del trimestre siguiente."
+grid = np.linspace(-20, 14, 600)
+dates_q = frame.index.to_timestamp(how="end")
+fig, axes = plt.subplots(2, 1, figsize=figsize(0.95),
+                         height_ratios=[1.2, 1])
+ax = axes[0]
+rec_q = us_q["recession"].reindex(frame.index).astype(bool)
+charts.shade_recessions(ax, rec_q, dates_q)
+ax.fill_between(dates_q, quantile_fit[0.05], quantile_fit[0.95],
+                color=PALETTE["bands"][0], lw=0,
+                label="5 % a 95 %")
+ax.plot(dates_q, quantile_fit[0.5],
+        color=PALETTE["accent_dark"], lw=1.1, label="mediana")
+ax.plot(dates_q, frame["z"], color=PALETTE["ink"], lw=0.6,
+        label="observado")
+charts.zero_line(ax)
+ax.set_ylim(-16, 18)
+ax.set_ylabel("% anualizado")
+charts.year_ticks(ax, every=10)
+ax = axes[1]
+for k, d in enumerate(dates_gar[:2]):
+    s = skew[d]
+    dens = fc.skew_t_pdf(grid, s["mu"], s["sigma"], s["alpha"],
+                         s["nu"])
+    color = PALETTE["shocks"][k]
+    ax.plot(grid, dens, color=color,
+            ls=PALETTE["shock_linestyle"][k], lw=1.2,
+            label=quarter(d))
+    realized_next = growth_all.loc[d + 1]
+    ax.plot(realized_next, 0.004, marker="v", ms=5, color=color,
+            ls="none")
+ax.set_xlabel("crecimiento del trimestre siguiente, "
+              "% anualizado")
+ax.set_yticks([])
+charts.legend_outside(axes[0], ncol=3, above=True)
+charts.legend_outside(ax, ncol=2)
+plt.show()
+```
+
+```{python}
+#| label: gar-densidades-numeros
+#| include: false
+q05_sd = quantile_fit[0.05].std()
+q95_sd = quantile_fit[0.95].std()
+hit = (frame["z"] < quantile_fit[0.05]).mean()
+s0, s1 = skew[dates_gar[0]], skew[dates_gar[1]]
+f.update({
+    "q05_sd": f"{q05_sd:.1f}", "q95_sd": f"{q95_sd:.1f}",
+    "q50_sd": f"{quantile_fit[0.5].std():.1f}",
+    "hit": f"{100 * hit:.1f}",
+    "q05_0819": minus(f"{cond_q.loc[dates_gar[1], 0.05]:.1f}"),
+    "q05_1919": minus(f"{cond_q.loc[dates_gar[0], 0.05]:.1f}"),
+    "q05_0884": minus(f"{cond_q.loc[dates_gar[2], 0.05]:.1f}"),
+    "real_0701": minus(
+        f"{growth_all.loc[pd.Period('2007Q1')]:.1f}"),
+    "alpha_08": minus(f"{s1['alpha']:.1f}"),
+    "alpha_19": minus(f"{s0['alpha']:.1f}"),
+    "real_0808": minus(
+        f"{growth_all.loc[pd.Period('2008Q4')]:.1f}"),
+    "nfci_0808": f"{us_q['nfci'].loc['2008Q3']:.2f}",
+    "nfci_0884": f"{us_q['nfci'].loc['2008Q4']:.2f}",
+})
+assert q05_sd > 2 * q95_sd
+assert s1["alpha"] < -1 and abs(s0["alpha"]) < 1
+assert growth_all.loc[pd.Period("2008Q4")] < \
+    cond_q.loc[dates_gar[1], 0.05]
+```
+
+La figura muestra la asimetría en el tiempo. El percentil 5 tiene un desvío estándar de `{python} f["q05_sd"]` puntos a lo largo de la muestra, contra `{python} f["q50_sd"]` de la mediana y `{python} f["q95_sd"]` del percentil 95: casi toda la variación de la distribución condicional está en la cola baja, que se hunde antes y durante cada recesión. En 2006T4, con condiciones financieras holgadas, la densidad es casi simétrica ($\alpha$ = `{python} f["alpha_19"]`), su percentil 5 es `{python} f["q05_1919"]` % y el trimestre siguiente creció `{python} f["real_0701"]` %. En 2008T3, con el índice en `{python} f["nfci_0808"]`, la densidad se inclina a la izquierda ($\alpha$ = `{python} f["alpha_08"]`) y el percentil 5 cae a `{python} f["q05_0819"]` %. El crecimiento observado del trimestre siguiente fue `{python} f["real_0808"]` %, por debajo incluso de ese percentil: la quiebra de Lehman Brothers en septiembre de 2008 llevó el índice a `{python} f["nfci_0884"]` en el cuarto trimestre, y con él el percentil 5 de 2008T4 a `{python} f["q05_0884"]` %, con una asimetría tan extrema que la $t$ asimétrica sólo la aproxima. En toda la muestra, el `{python} f["hit"]` % de los trimestres quedó por debajo de su percentil 5 ajustado, cerca del 5 % nominal, aunque dentro de muestra esa calibración está garantizada por construcción y la prueba exigente es fuera de ella (@exr-pronostico-5).
+
+::: {.cuidado}
+Las regresiones cuantílicas se estiman por separado y nada impide que se crucen: en algún trimestre el percentil 25 ajustado puede quedar por debajo del 5, una distribución imposible. Con pocos regresores y una muestra larga es raro, pero hay que verificarlo antes de ajustar una densidad: aquí ocurre en `{python} f["cross"]` de los `{python} f["gar_T"]` trimestres. El ajuste de la $t$ asimétrica, además, es exacto sólo si los cuatro cuantiles son compatibles con esa familia; en los trimestres más extremos el ajuste es aproximado.
+:::
+
+## Escenarios condicionales {#sec-pronostico-escenarios}
+
+Un pronóstico responde qué es probable que pase. Un escenario responde otra pregunta: qué pasaría si una variable siguiera una trayectoria dada. ¿Cuánto caerían el PBI y la recaudación si los precios de exportación repitieran la caída de 2008 y 2009? La pregunta es condicional y requiere decir qué choques producen esa trayectoria.
+
+Con la identificación recursiva de la @sec-svar-cholesky, con los precios de exportación primero porque una economía pequeña no los afecta en el trimestre, $\mathbf{u}_t = S\varepsilon_t$ con $S$ el factor de Cholesky de $\Sigma$, el futuro es el pronóstico sin choques más el efecto de los choques estructurales futuros:
+
+$$
+\mathbf{y}_{T+j} = \hat{\mathbf{y}}_{T+j|T} + \sum_{i=1}^{j} \Theta_{j-i}\,\varepsilon_{T+i}, \qquad \Theta_i = \Psi_i S .
+$$
+
+Apilando los $h$ trimestres, imponer la senda $\bar{\mathbf{x}}$ a la primera variable es un sistema lineal en los choques, $A\varepsilon = \bar{\mathbf{x}} - \hat{\mathbf{x}}$, con $A$ las filas de los $\Theta$ que corresponden a $x$, y la senda impuesta menos el pronóstico sin choques a la derecha. @waggoner1999 mostraron que, si los choques son normales estándar e independientes, su distribución condicional a la restricción es
+
+$$
+\varepsilon \mid A\varepsilon = \mathbf{b} \;\sim\; N\big(A^{+}\mathbf{b},\; I - A^{+}A\big),
+$$ {#eq-pronostico-wz}
+
+con $A^{+}$ la pseudoinversa. La media son los choques de norma mínima que cumplen la restricción, y la covarianza deja libre todo lo que la restricción no fija. Repitiendo el sorteo para cada extracción de la posterior se obtiene la densidad del escenario, con la incertidumbre de los choques y la de los parámetros.
+
+La solución de norma mínima usa **todos** los choques que mueven a $x$, y desde el segundo trimestre los domésticos también lo hacen a través de los rezagos. El escenario puede así "explicar" una caída de los precios de exportación con sorpresas del PBI o de la recaudación, algo que en una economía pequeña no tiene sentido económico. @antolin2021 proponen hacer explícito qué choques producen la trayectoria: un **escenario estructural** restringe sólo los choques elegidos, aquí el externo, y deja que los demás sigan su distribución incondicional. Con $x$ primero en la Cholesky, $x_{T+j}$ depende del choque externo de $T+j$ con un coeficiente no nulo, y la trayectoria determina los choques externos de manera única dados los domésticos.
+
+La trayectoria adversa toma la caída observada de los precios de exportación entre 2008T3 y 2009T3, la reescala para que toque fondo en $-25$ % y la lleva a cero en tres trimestres más.
+
+```{python}
+#| label: escenarios
+crisis = yoy.loc["2008Q3":"2009Q3", "x"].to_numpy()
+fall = crisis * (-25 / crisis.min())
+path_x = np.r_[fall, np.linspace(fall[-1], 0, 4)[1:]]
+rng = np.random.default_rng(5)
+scen = {"todos los choques": [], "sólo el externo": []}
+mean_shocks = []
+for b, S in zip(draws_b[::4], draws_S[::4]):
+    B = b.reshape((k_pe, n_pe), order="F")
+    for label, which in (("todos los choques", None),
+                         ("sólo el externo", [0])):
+        future, _ = fc.conditional_draw(
+            y_pe, B, S, p_pe, h_pe, 0, path_x, shocks=which,
+            rng=rng)
+        scen[label].append(future)
+    mean_shocks.append(fc.conditional_draw(
+        y_pe, B, S, p_pe, h_pe, 0, path_x)[1])
+scen = {k: np.array(v) for k, v in scen.items()}
+mean_shocks = np.array(mean_shocks)
+base = np.median(paths, axis=0)
+effect = pd.DataFrame({
+    k: (np.median(v, axis=0) - base)[:, 1:].mean(axis=0)
+    for k, v in scen.items()}, index=["PBI", "ingresos"]).T
+print("senda impuesta:", path_x.round(1))
+effect.round(2)
+```
+
+```{python}
+#| label: fig-pronostico-escenarios
+#| fig-cap: "Escenario adverso para los precios de exportación del Perú en 2018 y 2019: la senda impuesta (arriba) y sus efectos sobre el PBI y los ingresos fiscales, con la mediana del pronóstico sin condicionar y su banda al 68 % como referencia. El escenario de Waggoner y Zha deja que todos los choques produzcan la senda; el estructural, sólo el choque externo, con su banda al 68 %."
+fig, axes = plt.subplots(3, 1, figsize=figsize(1.05),
+                         sharex=True)
+recent = train["2014Q1":]
+recent_dates = recent.index.to_timestamp(how="end")
+q_base = np.percentile(paths, [16, 84], axis=0)
+q_ext = np.percentile(scen["sólo el externo"], [16, 50, 84],
+                      axis=0)
+med_all = np.median(scen["todos los choques"], axis=0)
+for i, (ax, name) in enumerate(zip(axes, titles)):
+    ax.plot(recent_dates, recent[name], color=PALETTE["ink"],
+            lw=1.1, label="observado")
+    last = y_pe[-1, i]
+
+    def joined(v):
+        return np.r_[last, v]
+
+    ax.fill_between(edges, joined(q_base[0, :, i]),
+                    joined(q_base[1, :, i]),
+                    color=PALETTE["surface_strong"], lw=0)
+    ax.plot(edges, joined(base[:, i]), color=PALETTE["muted"],
+            lw=1.0, label="sin condicionar")
+    ax.fill_between(edges, joined(q_ext[0, :, i]),
+                    joined(q_ext[2, :, i]),
+                    color=PALETTE["bands"][1], lw=0, alpha=0.8)
+    ax.plot(edges, joined(q_ext[1, :, i]),
+            color=PALETTE["accent_dark"], lw=1.3,
+            label="estructural")
+    ax.plot(edges, joined(med_all[:, i]),
+            color=PALETTE["steel"], lw=1.2, ls=(0, (4, 2)),
+            label="Waggoner y Zha")
+    charts.zero_line(ax)
+    ax.set_title(titles[name], fontsize=9)
+charts.year_ticks(axes[-1], every=1)
+charts.legend_outside(axes[0], ncol=4)
+plt.show()
+```
+
+```{python}
+#| label: escenarios-numeros
+#| include: false
+share = np.abs(mean_shocks).sum(axis=1).mean(axis=0)
+share = share / share.sum()
+theta1 = np.array([fc.structural_responses(
+    b.reshape((k_pe, n_pe), order="F"), S, p_pe, 2)[1][0, 1]
+    for b, S in zip(draws_b[::4], draws_S[::4])])
+e = effect
+ratio_r_y = (e.loc["sólo el externo", "ingresos"]
+             / e.loc["sólo el externo", "PBI"])
+f.update({
+    "wz_y": f"{-e.iloc[0, 0]:.1f}",
+    "st_y": f"{-e.iloc[1, 0]:.1f}",
+    "wz_r": f"{-e.iloc[0, 1]:.1f}",
+    "st_r": f"{-e.iloc[1, 1]:.1f}",
+    "dom_share": f"{100 * (share[1] + share[2]):.0f}",
+    "y_shock1": f"{mean_shocks[:, 0, 1].mean():.2f}",
+    "theta_neg": f"{100 * (theta1 < 0).mean():.0f}",
+    "ratio_r_y": f"{ratio_r_y:.0f}",
+})
+assert e.loc["sólo el externo", "PBI"] < \
+    e.loc["todos los choques", "PBI"] < 0
+assert mean_shocks[:, 0, 1].mean() > 0
+assert (theta1 < 0).mean() > 0.5
+```
+
+Los dos escenarios cumplen la senda exactamente y difieren en cómo. Con todos los choques, el PBI crece en promedio `{python} f["wz_y"]` puntos menos que sin condicionar en 2018 y 2019, y la recaudación `{python} f["wz_r"]` puntos menos. En el escenario estructural las caídas son `{python} f["st_y"]` y `{python} f["st_r"]` puntos. La diferencia tiene una explicación precisa: en la solución de norma mínima, los choques domésticos aportan el `{python} f["dom_share"]` % del tamaño de los choques condicionales, y el del PBI en el primer trimestre es *positivo*, `{python} f["y_shock1"]` desvíos estándar en promedio. El modelo estimó que un PBI más alto anticipa precios de exportación más bajos un trimestre después (el coeficiente es negativo en el `{python} f["theta_neg"]` % de las extracciones), una correlación de muestra pequeña sin causalidad detrás, y la solución de norma mínima la aprovecha: ayuda a bajar los precios con un auge doméstico que amortigua la caída del PBI. El escenario estructural la descarta por construcción. En los dos, la recaudación se mueve unas `{python} f["ratio_r_y"]` veces más que el PBI, coherente con el peso de la minería en los ingresos fiscales.
+
+::: {.cuidado}
+Un escenario condicional no es un pronóstico: es la respuesta a una pregunta hipotética, y su probabilidad no está en el gráfico. Las bandas dicen cuán incierto es el efecto *si* la senda ocurre, no cuán probable es la senda. Además, un escenario sobre una variable endógena, como la tasa de interés, es creíble sólo si la senda puede producirse con choques del tipo que la pregunta tiene en mente, y la @eq-pronostico-wz no lo garantiza.
+:::
+
+## Otros temas {#sec-pronostico-otros}
+
+### Combinación de pronósticos
+
+El promedio de varios pronósticos suele ganarle a cada uno, y por un argumento elemental: si los errores no están perfectamente correlacionados, promediarlos reduce la varianza [@bates1969]. Los pesos óptimos dependen de la matriz de covarianzas de los errores, pero estimarla agrega ruido, y en la práctica el promedio simple suele ganarle a la combinación "óptima": es el acertijo de la combinación de pronósticos, que @smith2009 explican precisamente por el error de estimar los pesos. @timmermann2006 revisa la teoría y la evidencia. Con densidades, el promedio de densidades es una mezcla, más ancha que sus componentes, y suele estar mejor calibrada que cada una.
+
+### Racionalidad de los pronósticos
+
+Un pronóstico óptimo bajo pérdida cuadrática tiene errores impredecibles con la información disponible. La prueba clásica es la regresión de @mincer1969, $y_{t+h} = a + b\,\hat y_{t+h|t} + e_{t+h}$, con la hipótesis conjunta $a = 0$, $b = 1$; un $b$ menor que uno indica pronósticos que se mueven demasiado. La prueba supone pérdida cuadrática: bajo pérdida asimétrica, un sesgo constante es racional, como mostró la @sec-pronostico-perdida.
+
+### Pronóstico del presente
+
+Los datos de un trimestre se publican en fechas distintas, y el PBI llega último. Pronosticar el trimestre en curso con los indicadores que ya se conocen, el *nowcasting*, es un problema de datos faltantes en el borde de la muestra, y su herramienta natural es el filtro de Kalman de la @sec-estado-faltantes, con un modelo de factores [@giannone2008; @banbura2013]. La @sec-ml-otros señala dónde entra en el pronóstico con muchas series.
 
 ## Ideas clave {.unnumbered}
 
 ::: {.ideas-clave}
-1. Sin un modelo de referencia, un número de RECM no dice nada.
-2. La calibración de la densidad importa tanto como el error del punto central.
-3. Un escenario condicional no es un pronóstico: es una respuesta a una pregunta de política, con su propio supuesto de identificación.
+1. El pronóstico óptimo depende de la pérdida: la media bajo pérdida cuadrática, un cuantil bajo pérdida lineal asimétrica. Entregar la densidad completa deja a cada usuario aplicar la suya.
+2. Toda evaluación es contra un rival y sin mirar el futuro: reestimar en cada origen, con los datos de ese momento, y tomar dentro del bucle toda decisión de especificación.
+3. Iterar un modelo de un paso es eficiente si el modelo es bueno; proyectar directamente a cada horizonte es robusto si no lo es. Con un AR razonable, iterar gana por poco.
+4. Con modelos anidados, la prueba de Diebold y Mariano es conservadora; la corrección de Clark y West recupera su potencia.
+5. Una densidad se evalúa por su calibración, con el PIT, y por reglas de puntuación propias como la logarítmica y el CRPS. Una varianza constante en una muestra con cambios de volatilidad produce bandas mal calibradas.
+6. La asimetría de los riesgos puede imponerse como juicio, con la normal de dos piezas, o estimarse con regresiones cuantílicas; las condiciones financieras mueven sobre todo la cola baja del crecimiento.
+7. Un escenario condicional necesita decir qué choques producen la trayectoria impuesta; la solución de norma mínima puede usar choques sin sentido económico.
 :::
 
 ## Lecturas recomendadas {.unnumbered}
 
 ::: {.lecturas}
-Diebold y Mariano (1995)
-:   la prueba estándar de precisión predictiva comparada.
+Elliott y Timmermann (2016)
+:   el manual de pronóstico económico: pérdidas, evaluación, combinación y densidades, con la teoría que este capítulo resume.
 
-Waggoner y Zha (1999)
-:   pronósticos condicionales en modelos multivariados dinámicos.
+Marcellino, Stock y Watson (2006)
+:   la comparación empírica de referencia entre pronósticos iterados y directos.
 
-Karlsson (2013)
-:   revisión del pronóstico con VAR bayesianos.
+Clark y West (2007)
+:   por qué la prueba de Diebold y Mariano falla con modelos anidados y cómo corregirla.
 
+Gneiting y Raftery (2007)
+:   las reglas de puntuación propias, el CRPS y la lógica de evaluar densidades.
+
+Britton, Fisher y Whitley (1998)
+:   cómo se construye el abanico del Banco de Inglaterra, con su normal de dos piezas; Vega (2003) y Winkelried (2012) lo explican para el BCRP.
+
+Adrian, Boyarchenko y Giannone (2019)
+:   el crecimiento en riesgo: regresiones cuantílicas, condiciones financieras y la $t$ asimétrica.
+
+Antolín-Díaz, Petrella y Rubio-Ramírez (2021)
+:   escenarios estructurales, y por qué un escenario condicional debe decir qué choques lo producen.
 :::
 
 ## Ejercicios {.unnumbered}
 
 ::: {#exr-pronostico-1}
-Monte una evaluación pseudo fuera de muestra con 20 orígenes y compare BVAR, VAR por MCO y caminata aleatoria a horizontes 1 a 8.
+Repita la @fig-pronostico-directo con un AR(1) en lugar de un AR(4). ¿Cambia el ganador? Relacione la respuesta con el argumento de mala especificación de la @sec-pronostico-directo.
+:::
+
+::: {.solucion}
+Con un solo rezago, el AR de un paso deja fuera parte de la dinámica del crecimiento y de la inflación, y la iteración acumula ese error. La regresión directa, que estima la mejor proyección a cada horizonte con la misma información, pierde menos, y la razón de RECM se acerca a uno o baja de uno a horizontes largos: es el caso en que @marcellino2006 encuentran ventajas del método directo.
 :::
 
 ::: {#exr-pronostico-2}
-Calcule el PIT de la densidad predictiva del BVAR y grafique su histograma. ¿Está bien calibrada?
+Grafique la diferencia acumulada de pérdidas cuadráticas, $\sum_{s \le t} (e^2_{AR,s} - e^2_{rival,s})$, para la inflación a cuatro trimestres. ¿La desventaja del AR contra el promedio de cuatro trimestres es pareja a lo largo de la muestra o se concentra en algunos episodios?
 :::
 
+::: {#exr-pronostico-3}
+Agregue a la @tbl-pronostico-comparacion una combinación: el promedio simple del AR directo y del rival. ¿Le gana a los dos? Explique el resultado con la correlación entre sus errores.
+:::
+
+::: {#exr-pronostico-4}
+Repita la evaluación de la @sec-pronostico-evaluar con ventanas móviles de 40, 60 y 100 trimestres. ¿Qué ventana maximiza la puntuación logarítmica? ¿Y el CRPS? Discuta qué compromiso hay detrás.
+:::
+
+::: {#exr-pronostico-5}
+Evalúe fuera de muestra el percentil 5 del crecimiento en riesgo: estime las regresiones cuantílicas con datos hasta cada trimestre desde 1990 y cuente qué fracción de los trimestres siguientes quedó por debajo del percentil pronosticado. Compare con el 5 % nominal y con la fracción dentro de muestra.
+:::
+
+::: {#exr-pronostico-6}
+Rehaga la @fig-pronostico-dos-piezas con un balance a la baja que crece con el horizonte, de 50 % a un trimestre a 67 % a dos años, como en el ejemplo del BCRP que discute @winkelried2012. ¿Cuánto se separan la media y la moda al final del horizonte?
+:::
+
+::: {#exr-pronostico-7}
+Diseñe un escenario con la trayectoria **observada** de los precios de exportación en 2018 y 2019 y compárelo con el pronóstico sin condicionar y con los datos. ¿Qué parte del error de pronóstico del PBI de la @fig-pronostico-abanico explican los precios de exportación?
+:::

@@ -75,6 +75,22 @@ En el capítulo 8, $\eta_t$ es el choque al nivel de la tendencia y $\varepsilon
 | $Q$ | matriz ortonormal, $QQ' = I_n$, usada para recorrer el conjunto identificado |
 | $\operatorname{FEVD}_{i,k}(h)$ | parte de la varianza del error de pronóstico de $i$ atribuida al choque $k$ |
 
+## Pronóstico
+
+| Símbolo | Significado |
+|:--------|:------------|
+| $\mathcal{I}_t$ | información disponible en el origen $t$ |
+| $\hat y_{t+h\mid t}$, $e_{t+h}$ | pronóstico hecho en $t$ para $t+h$ y su error, $y_{t+h} - \hat y_{t+h\mid t}$ |
+| $z_{t+h}$ | promedio de los próximos $h$ valores, $\frac{1}{h}\sum_{j=1}^{h} y_{t+j}$ |
+| $L(e)$, $L_\tau(e)$ | función de pérdida y pérdida lineal asimétrica del cuantil $\tau$ |
+| $d_t$, $\tilde d_t$ | diferencia de pérdidas de Diebold y Mariano y su versión ajustada de Clark y West |
+| $\operatorname{PIT}_{t+1}$ | transformada integral de probabilidad, $\hat F_{t+1\mid t}(y_{t+1})$ |
+| $m$, $\sigma_1$, $\sigma_2$ | moda y escalas izquierda y derecha de la normal de dos piezas |
+| $\alpha$, $\nu$ | asimetría y grados de libertad de la $t$ asimétrica |
+| $A$, $\mathbf{b}$ | restricciones de un pronóstico condicional sobre los choques futuros, $A\varepsilon = \mathbf{b}$ |
+
+El escalar $\alpha$ de la $t$ asimétrica no tiene relación con el vector de estados $\boldsymbol{\alpha}_t$; tampoco $A$, la matriz de restricciones, con la matriz de largo plazo del análisis estructural, ni $\mathbf{b}$ con el vector de la precisión del capítulo 7. Cada uso queda en su capítulo.
+
 ## Distribuciones
 
 La parametrización es la de `scipy.stats`; la [sección 0.10](../chapters/00-preliminares.qmd#sec-prelim-distribuciones) muestra la correspondencia y cómo verificarla.

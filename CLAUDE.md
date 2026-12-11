@@ -181,7 +181,7 @@ state-space form, Clark's MLE with several starting points, the calibrated
 priors, the Gibbs sampler with the pandemic variance scales and a choice of
 state sampler (`precision`, the default, or `carter-kohn`), WAIC,
 conditional forecasts and the Harding-Pagan dating rules) lives in
-`code/python/macrobook/uc.py`; FRED-MD loading
+`code/python/macrobook/uc.py`; forecast construction and evaluation (iterated and direct AR forecasts for the average of the next h periods, the recursive or rolling pseudo out-of-sample loop, Diebold-Mariano with the HLN correction, Clark-West, PIT, log score and CRPS, the two-piece normal of fan charts, the Azzalini-Capitanio skewed t fitted to quantiles, and Waggoner-Zha and structural conditional forecasts of a VAR) lives in `code/python/macrobook/forecast.py`; FRED-MD loading
 (transformation codes and groups), features, direct targets, the six forecasting
 models, time-ordered tuning, the expanding-window backtest, the Diebold-Mariano
 test and grouped permutation importance live in `code/python/macrobook/ml.py`.
@@ -241,6 +241,28 @@ rebuilds the US CSVs (the replication
 samples and the FRED files) and `code/python/build_peru_data.py` the Peruvian ones,
 always from `data/raw/`. The Uhlig (2005) sample is kept in `data/raw/` for the
 sign-restriction replication; no chapter reads it yet.
+
+Chapter 6 evaluates point and density forecasts with US real GDP growth and
+PCE inflation (quarterly, annualised, 1960Q1-2019Q4, recursive origins from
+1984Q4, the design of chapter 2), with the average of the next h quarters as
+the target; it compares iterated and direct AR(4) forecasts, applies
+Diebold-Mariano and Clark-West against the chapter-2 rivals (historical mean
+for growth, the four-quarter average for inflation) and evaluates Gaussian
+one-step densities with the PIT, log score and CRPS (recursive against a
+20-year rolling window: the Great Moderation makes the recursive bands too
+wide). Growth-at-risk replicates Adrian, Boyarchenko and Giannone (2019) with
+the quarterly NFCI (`nfci` column of `us_quarterly.csv`, 1971Q1-2019Q3) and
+skewed-t fits at three dates. The density forecast that used to be section
+5.7 lives here (section 5.7 keeps a one-paragraph bridge): the Peruvian
+macro-fiscal BVAR of the MA_2026 session 1 (export prices, GDP and general
+government revenue, year-on-year growth, `peru_macrofiscal.csv`, VAR(2),
+Minnesota lambda1 = 0.2 and delta = 0.5, estimated 2002Q2-2017Q4 and
+forecast for 2018-2019), a two-piece-normal balance of risks on its GDP
+density and an adverse export-price scenario solved both with Waggoner-Zha
+and as a structural scenario (only the external shock), after
+Antolin-Diaz, Petrella and Rubio-Ramirez (2021). Nowcasting is deliberately
+left out for now (the owner's decision). Interpretive prose is guarded with
+`assert`s.
 
 Chapter 7 uses monthly PCE inflation (`1200 dlog`, January 1960 to July
 2026, T = 799) for the local level model: at the quarterly frequency the

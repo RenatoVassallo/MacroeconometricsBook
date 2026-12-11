@@ -7,7 +7,7 @@
 ::: {.aprendizajes}
 1. Ver el encogimiento como lo que es: un prior que promedia información previa con datos, ponderando por precisión.
 2. Escribir el prior de Minnesota, muestrear la posterior con Gibbs y leer lo que el encogimiento le hace a los coeficientes.
-3. Producir pronósticos por densidad y evaluarlos fuera de muestra contra mínimos cuadrados y contra la caminata aleatoria.
+3. Evaluar el pronóstico puntual del BVAR fuera de muestra contra mínimos cuadrados y la caminata aleatoria, y usar esa evaluación para elegir la intensidad del prior.
 :::
 
 **Requisitos previos.** @sec-var y @sec-svar; la normal multivariada y la inversa-Wishart ([sección 0.10](00-preliminares.qmd#sec-prelim-distribuciones)); el producto de Kronecker y el operador $\operatorname{vec}$ ([0.6](00-preliminares.qmd#sec-prelim-kronecker)); el muestreo de Gibbs en una dimensión (@sec-univariado-bayes).
@@ -342,7 +342,7 @@ comparison.head(7)
 
 En la ecuación de la tasa de fondos federales, mínimos cuadrados le asigna al primer rezago del desempleo un coeficiente de $-1.64$, que en una regresión con trece coeficientes y ciento sesenta observaciones es en buena parte ruido. La posterior lo lleva a $-0.45$. El primer rezago propio de la tasa, en cambio, casi no se mueve: pasa de 0.95 a 0.94, porque ahí los datos son informativos y el prior no tiene nada que corregir. Eso es exactamente lo que debe hacer un prior bien puesto: encoger donde no hay información y apartarse donde la hay.
 
-El encogimiento también se ve en las respuestas al impulso. Con las mismas extracciones de la posterior y la identificación recursiva del @sec-svar-cholesky, las bandas ya no son bootstrap sino cuantiles de la distribución posterior.
+El encogimiento también se ve en las respuestas al impulso. Con las mismas extracciones de la posterior y la identificación recursiva de la @sec-svar-cholesky, las bandas ya no son bootstrap sino cuantiles de la distribución posterior.
 
 ```{python}
 #| label: fig-bvar-irf
@@ -380,7 +380,7 @@ charts.legend_outside(axes[1], ncol=4)
 plt.show()
 ```
 
-La mediana posterior de la respuesta del desempleo alcanza 0.20 puntos a los dos años, prácticamente la misma cifra que mínimos cuadrados, con un intervalo al 68 % de 0.15 a 0.24 y uno al 95 % de 0.11 a 0.29. El encogimiento no movió el resultado central, y eso es informativo: donde los datos hablan, el prior no estorba. Lo que sí cambia es el resto del recorrido, que la posterior devuelve a cero de manera más suave, y el ancho de las bandas, más angostas que las bootstrap del @sec-svar-bandas porque el prior aporta información propia.
+La mediana posterior de la respuesta del desempleo alcanza 0.20 puntos a los dos años, prácticamente la misma cifra que mínimos cuadrados, con un intervalo al 68 % de 0.15 a 0.24 y uno al 95 % de 0.11 a 0.29. El encogimiento no movió el resultado central, y eso es informativo: donde los datos hablan, el prior no estorba. Lo que sí cambia es el resto del recorrido, que la posterior devuelve a cero de manera más suave, y el ancho de las bandas, más angostas que las bootstrap de la @sec-svar-bandas porque el prior aporta información propia.
 
 ::: {.cuidado}
 Una banda posterior no es un intervalo de confianza. Dice que, dados el modelo, el prior y los datos, el parámetro está en ese rango con probabilidad 0.68 o 0.95. Es una afirmación más fuerte que la frecuentista y depende del prior: si el prior es informativo y equivocado, la banda será angosta y estará en el lugar equivocado. Por eso se reporta siempre qué prior se usó y se muestra la sensibilidad a sus hiperparámetros.
@@ -388,51 +388,7 @@ Una banda posterior no es un intervalo de confianza. Dice que, dados el modelo, 
 
 ## Pronóstico por densidad {#sec-bvar-pronostico}
 
-El pronóstico bayesiano no es un número con una banda pegada después: es una distribución, la **densidad predictiva**, que se obtiene simulando hacia adelante con cada extracción de la posterior y con choques nuevos en cada trimestre.
-
-::: {#alg-predictiva}
-Para cada extracción $(b^{(m)}, \Sigma^{(m)})$ de la posterior:
-
-1. Poner las últimas $p$ observaciones como estado inicial.
-
-2. Para $j = 1, \ldots, h$, extraer $\mathbf{u}^{(m)}_{T+j} \sim N(0, \Sigma^{(m)})$ e iterar el VAR con los coeficientes $b^{(m)}$.
-
-Al final se tienen $M$ trayectorias completas. Los percentiles de esas trayectorias en cada horizonte son las bandas del pronóstico.
-
-Densidad predictiva de un VAR bayesiano
-:::
-
-La diferencia con el intervalo del @sec-var-pronostico es que aquí la incertidumbre de los parámetros está dentro: cada trayectoria usa un modelo distinto, extraído de la posterior. El intervalo frecuentista trataba $\hat{B}$ y $\hat{\Sigma}$ como los valores verdaderos, y por eso subestimaba la incertidumbre.
-
-```{python}
-#| label: fig-bvar-abanico
-#| fig-cap: "Densidad predictiva de la inflación a doce trimestres. Bandas al 68 % y 95 % de la distribución predictiva, que incorpora la incertidumbre sobre los parámetros."
-paths = bvar.predictive_draws(draws_b[::4], draws_S[::4],
-                              y, p, h=12, seed=3)
-qf = np.percentile(paths[:, :, 0], levels, axis=0)
-
-hist = sample.iloc[-40:, 0]
-hist_dates = hist.index.to_timestamp(how="end")
-future = pd.period_range(sample.index[-1] + 1, periods=12,
-                         freq="Q").to_timestamp(how="end")
-edges = np.r_[hist_dates[-1:], future]
-last = y[-1, 0]
-
-size = figsize(0.42)
-fig, ax = plt.subplots(figsize=size)
-bands = [(np.r_[last, qf[0]], np.r_[last, qf[4]]),
-         (np.r_[last, qf[1]], np.r_[last, qf[3]])]
-charts.fan_chart(ax, hist_dates, hist, edges, bands,
-                 np.r_[last, qf[2]],
-                 band_labels=["95 %", "68 %"])
-ax.axvline(hist_dates[-1], color=PALETTE["muted"],
-           lw=0.8, ls=(0, (3, 2)), zorder=1)
-ax.set_ylabel("inflación (%)")
-charts.legend_outside(ax, ncol=4)
-plt.show()
-```
-
-La mediana sube de 1.7 % a cerca de 3.5 % en tres años. No es una predicción del modelo sobre la economía de 2001: es el resultado de que, con $\delta_i = 1$ y una muestra cuya inflación media es 3.9 %, la posterior sigue creyendo en un proceso persistente que vuelve despacio hacia la media histórica. Cambiar el prior cambia esa senda, y la sección siguiente muestra cuánto.
+La posterior no sólo cambia el pronóstico puntual. Simulando hacia adelante con cada extracción de $(b, \Sigma)$ y con choques nuevos en cada trimestre se obtiene una distribución completa de trayectorias, la **densidad predictiva**, que incorpora la incertidumbre de los parámetros que el intervalo de la @sec-var-pronostico trataba como conocidos. La función `predictive_draws` de `macrobook.bvar` lo hace en una línea. El @sec-pronostico desarrolla el algoritmo (@sec-pronostico-densidad), cómo evaluar una densidad fuera de muestra y cómo comunicarla con abanicos; aquí basta con saber que la densidad predictiva es el producto natural de un VAR bayesiano y que su centro depende del prior, como muestra la sección siguiente.
 
 ## Elegir los hiperparámetros {#sec-bvar-hiperparametros}
 
@@ -508,7 +464,7 @@ Los modelos lineales con errores gaussianos tratan una caída de treinta puntos 
 2. La posterior es un promedio ponderado por precisión entre prior y datos. Con prior difuso reproduce mínimos cuadrados, así que el enfoque clásico es un caso particular.
 3. El prior de Minnesota escribe una idea económica concreta, que cada serie se parece a su propio pasado, con cuatro hiperparámetros de lectura clara.
 4. El muestreador de Gibbs alterna dos condicionales exactas; el precio de la flexibilidad es simulación en lugar de fórmulas.
-5. El pronóstico bayesiano es una densidad que incorpora la incertidumbre de los parámetros, y su ventaja sobre mínimos cuadrados se verifica fuera de muestra.
+5. El pronóstico bayesiano es una densidad que incorpora la incertidumbre de los parámetros (@sec-pronostico), y su ventaja sobre mínimos cuadrados se verifica fuera de muestra.
 :::
 
 ## Lecturas recomendadas {.unnumbered}
@@ -554,7 +510,7 @@ Verifique numéricamente que un prior difuso devuelve mínimos cuadrados: multip
 :::
 
 ::: {#exr-bvar-3}
-Repita el @alg-gibbs con $\delta_i = 0$ en lugar de $\delta_i = 1$ y compare la densidad predictiva de la inflación. ¿Hacia dónde revierte cada una y por qué?
+Repita el @alg-gibbs con $\delta_i = 0$ en lugar de $\delta_i = 1$ y compare la densidad predictiva de la inflación a doce trimestres, construida con el @alg-predictiva. ¿Hacia dónde revierte cada una y por qué?
 :::
 
 ::: {#exr-bvar-4}

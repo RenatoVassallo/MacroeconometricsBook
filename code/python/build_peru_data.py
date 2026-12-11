@@ -63,6 +63,29 @@ def build_quarterly() -> pd.DataFrame:
     return raw.set_index("date").rename(columns={"pbi": "gdp_nsa"})
 
 
+MACROFISCAL_RAW = "peru_macrofiscal_bcrp.csv"
+MACROFISCAL_COLUMNS = {"ipx": "export_prices", "pbi": "gdp",
+                       "icgg": "revenue"}
+MACROFISCAL_OUTPUT = "peru_macrofiscal.csv"
+
+
+def build_macrofiscal() -> pd.DataFrame:
+    """Quarterly levels of the macro-fiscal model (chapter 6).
+
+    Codes: PN38915BM (export price index, monthly, averaged to the
+    quarter), PN02538AQ (real GDP, quarterly, millions of 2007 soles,
+    not seasonally adjusted) and PN38689FM (current revenue of the
+    general government in real terms, monthly, averaged to the
+    quarter), as the BCRP API serves them. The raw file dates each
+    quarter by its last month.
+    """
+    raw = pd.read_csv(data_path(MACROFISCAL_RAW, raw=True),
+                      parse_dates=["date"])
+    raw["date"] = pd.PeriodIndex(raw["date"], freq="Q")
+    table = raw.set_index("date")[list(MACROFISCAL_COLUMNS)]
+    return table.rename(columns=MACROFISCAL_COLUMNS)
+
+
 def write(table: pd.DataFrame, output: str) -> None:
     target = data_path(output)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -75,3 +98,4 @@ if __name__ == "__main__":
     write(build(), OUTPUT)
     write(build_monthly(), MONTHLY_OUTPUT)
     write(build_quarterly(), QUARTERLY_OUTPUT)
+    write(build_macrofiscal(), MACROFISCAL_OUTPUT)
