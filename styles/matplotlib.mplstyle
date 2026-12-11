@@ -83,6 +83,10 @@ mathtext.rm:        IBM Plex Sans
 mathtext.it:        IBM Plex Sans:italic
 mathtext.bf:        IBM Plex Sans:bold
 mathtext.cal:       IBM Plex Serif:italic
+# Plex Sans lacks U+03D5 (\phi), U+03D6 (\varpi), U+03F1 (\varrho) and
+# U+03D1 (\vartheta); without this line matplotlib draws them in Computer
+# Modern. STIX is the family of the PDF's math font (STIX Two Math).
+mathtext.fallback:  stix
 
 date.autoformatter.year:  %Y
 date.autoformatter.month: %Y-%m
