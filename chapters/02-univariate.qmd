@@ -488,7 +488,7 @@ for k, T in enumerate(power):
             ls=PALETTE["shock_linestyle"][k], lw=1.3,
             label=f"T = {T} ({T // 4} años)")
 ax.axhline(0.05, color=PALETTE["muted"], lw=0.8, ls=(0, (2, 2)))
-ax.set_xlabel("$\\phi$ verdadero")
+ax.set_xlabel("$\\varphi$ verdadero")
 ax.set_ylabel("rechazos de $H_0$")
 charts.legend_outside(ax, ncol=2)
 plt.show()

@@ -618,7 +618,7 @@ panels = [
      sd_prior("s2_eta")),
     ("$\\sigma_\\zeta$", summary["sd crecimiento"],
      sd_prior("s2_zeta")),
-    ("$\\phi_1$", summary["phi1"],
+    ("$\\varphi_1$", summary["phi1"],
      lambda s: stats.norm.pdf(s, pri["phi_mean"][0], 0.25)),
     ("$\\rho_g$", summary["rho_g"],
      lambda s: stats.truncnorm.pdf(
