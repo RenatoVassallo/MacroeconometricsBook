@@ -270,8 +270,10 @@ El filtro produce, como subproducto, la verosimilitud de los datos. Cada innovac
 ## Descomposición del error de predicción
 
 $$
-\ln p(\mathbf{y}_{1:T} \mid \theta) = \sum_{t=1}^{T} \ln p(\mathbf{y}_t \mid \mathbf{y}_{1:t-1}, \theta)
-= -\frac{nT}{2}\ln 2\pi - \frac{1}{2}\sum_{t=1}^{T}\Big( \ln |\Omega_t| + \mathbf{v}_t' \Omega_t^{-1} \mathbf{v}_t \Big).
+\begin{aligned}
+\ln p(\mathbf{y}_{1:T} \mid \theta) &= \sum_{t=1}^{T} \ln p(\mathbf{y}_t \mid \mathbf{y}_{1:t-1}, \theta) \\
+&= -\frac{nT}{2}\ln 2\pi - \frac{1}{2}\sum_{t=1}^{T}\Big( \ln |\Omega_t| + \mathbf{v}_t' \Omega_t^{-1} \mathbf{v}_t \Big).
+\end{aligned}
 $$ {#eq-estado-verosimilitud}
 :::
 
@@ -400,7 +402,7 @@ q_quarterly = float(np.exp(fit_q.x[1] - fit_q.x[0]))
 f["q_quarterly"] = f"{q_quarterly:.2f}"
 ```
 
-El ruido domina mes a mes: $\hat\sigma_e = `{python} f["sigma_e"]`$ contra $\hat\sigma_\eta = `{python} f["sigma_eta"]`$ puntos porcentuales anualizados, con $\hat q = `{python} f["q"]`$, y la ganancia estacionaria, $K = `{python} f["K"]`$, dice que el filtro traslada a la tendencia algo más de un cuarto de cada sorpresa mensual. Pero la tendencia se mueve: $\hat\sigma_\eta$ no es cero, y acumulada sobre doce meses equivale a un cambio típico de la inflación de fondo de $\sqrt{12}\,\hat\sigma_\eta = `{python} f["eta_year"]`$ puntos por año. Es la conclusión de @stockwatson2007: lo que hace difícil pronosticar la inflación no es el ruido sino que su nivel de fondo cambia. La frecuencia importa: el mismo modelo estimado sobre la inflación trimestral del @sec-univariado da $\hat q = `{python} f["q_quarterly"]`$, porque al promediar meses el ruido se cancela en parte y la tendencia pesa más, y a esa frecuencia la tendencia filtrada sigue de cerca a la serie. A la mensual el filtro tiene algo que filtrar, y por eso el capítulo trabaja con ella. La figura muestra la estimación filtrada, es decir la que se habría tenido cada mes con los datos hasta entonces.
+El ruido domina mes a mes: $\hat\sigma_e =$ `{python} f["sigma_e"]` contra $\hat\sigma_\eta =$ `{python} f["sigma_eta"]` puntos porcentuales anualizados, con $\hat q =$ `{python} f["q"]`, y la ganancia estacionaria, $K =$ `{python} f["K"]`, dice que el filtro traslada a la tendencia algo más de un cuarto de cada sorpresa mensual. Pero la tendencia se mueve: $\hat\sigma_\eta$ no es cero, y acumulada sobre doce meses equivale a un cambio típico de la inflación de fondo de $\sqrt{12}\,\hat\sigma_\eta =$ `{python} f["eta_year"]` puntos por año. Es la conclusión de @stockwatson2007: lo que hace difícil pronosticar la inflación no es el ruido sino que su nivel de fondo cambia. La frecuencia importa: el mismo modelo estimado sobre la inflación trimestral del @sec-univariado da $\hat q =$ `{python} f["q_quarterly"]`, porque al promediar meses el ruido se cancela en parte y la tendencia pesa más, y a esa frecuencia la tendencia filtrada sigue de cerca a la serie. A la mensual el filtro tiene algo que filtrar, y por eso el capítulo trabaja con ella. La figura muestra la estimación filtrada, es decir la que se habría tenido cada mes con los datos hasta entonces.
 
 ```{python}
 #| label: fig-estado-inflacion
@@ -604,9 +606,11 @@ Todo lo anterior trata el tiempo de a uno: predecir, corregir, retroceder. Hay o
 La ecuación de transición apilada es $H\boldsymbol{\alpha} = \boldsymbol{\mu} + \mathbf{w}$, con
 
 $$
+\begin{gathered}
 H = \begin{bmatrix} I & & & \\ -F & I & & \\ & \ddots & \ddots & \\ & & -F & I \end{bmatrix}, \qquad
-\boldsymbol{\mu} = \begin{bmatrix} \mathbf{c} + F\mathbf{a}_0 \\ \mathbf{c} \\ \vdots \\ \mathbf{c} \end{bmatrix}, \qquad
-\mathbf{w} \sim N(0, S), \quad S = \operatorname{diag}(F P_0 F' + Q, Q, \dots, Q),
+\boldsymbol{\mu} = \begin{bmatrix} \mathbf{c} + F\mathbf{a}_0 \\ \mathbf{c} \\ \vdots \\ \mathbf{c} \end{bmatrix}, \\
+\mathbf{w} \sim N(0, S), \qquad S = \operatorname{diag}(F P_0 F' + Q, Q, \dots, Q),
+\end{gathered}
 $$ {#eq-estado-apilada}
 
 donde el primer bloque de $S$ absorbe la incertidumbre del estado inicial, y la de medida es $\mathbf{y} = \tilde Z \boldsymbol{\alpha} + \mathbf{e}$ con $\tilde Z = I_T \otimes Z$ y $\mathbf{e} \sim N(0, I_T \otimes R)$. Como $H$ es triangular con unos en la diagonal, $|H| = 1$ y $\boldsymbol{\alpha} = H^{-1}(\boldsymbol{\mu} + \mathbf{w})$ tiene densidad a priori $N(H^{-1}\boldsymbol{\mu}, H^{-1} S H^{-1\prime})$, cuya precisión es $H' S^{-1} H$. Multiplicar por la verosimilitud, otra gaussiana en $\boldsymbol{\alpha}$, suma precisiones:

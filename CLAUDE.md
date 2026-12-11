@@ -344,6 +344,11 @@ clutter the page as printed output, compute it in a cell with `#| include: false
 and quote it inline with `` `{python} f["key"]` `` (chapter 1's stylized facts do
 this). Format negative numbers with a real minus sign (U+2212).
 
+Never put an inline `{python}` expression inside `$...$`. Quarto escapes
+the decimal point of the result as `\.`, which TeX reads as a dot accent:
+`$\phi_1 = 1\.26$` prints "126". Close the math before the value:
+`$\phi_1 =$ `` `{python} f["phi1"]` ``.
+
 ## Known typesetting quirks
 
 - In the PDF, math operator names containing "ct" (e.g. `\arctan`) render the
@@ -351,6 +356,13 @@ this). Format negative numbers with a real minus sign (U+2212).
   font `Ligatures=NoCommon` if one becomes necessary.
 - Inline code that is long and unbreakable stretches justified lines in the PDF;
   put code longer than about 30 characters in a code block instead.
+- The PDF needs the Spanish hyphenation patterns (`texlive-lang-spanish`, or
+  `tlmgr install hyphen-spanish` in TinyTeX). Without them LuaLaTeX does not
+  hyphenate at all and long words run into the margin.
+- Tables and printed output wider than the text block (324 pt, about 64
+  mono characters) run into the margin. Transpose wide DataFrames, split
+  long `print` lines, and break wide display equations with `aligned` or
+  `gathered`.
 
 ## Reproducibility
 

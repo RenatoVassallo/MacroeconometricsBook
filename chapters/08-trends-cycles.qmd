@@ -387,7 +387,7 @@ f["bn_corr_growth"] = minus(f"{bn.corr(growth):.2f}")
 assert bn.corr(growth) < -0.9 and bn.std() < hp.std()
 ```
 
-El resultado desconcierta la primera vez. El ciclo BN tiene un desvío de `{python} f["bn_sd"]` puntos, el `{python} f["bn_share"]` % del HP, correlación `{python} f["bn_corr_hp"]` con él y correlación `{python} f["bn_corr_growth"]` con el crecimiento del trimestre: es, casi exactamente, la @eq-tendencias-bn-ar1. La razón es que un AR(2) del crecimiento del PBI tiene poca memoria, $\phi_1 + \phi_2 = `{python} f["bn_phi_sum"]`$, así que casi todo lo que pasa este trimestre se espera que persista y casi todo es tendencia. @morley2003 mostraron que esta diferencia con los modelos de componentes no observados no es un error de ninguno de los dos: el modelo UC de la sección siguiente impone que los choques de tendencia y de ciclo sean independientes, y si se permite que estén correlacionados, los datos eligen una correlación cercana a $-1$ y la descomposición vuelve a ser la de Beveridge y Nelson. Lo que distingue a las dos es un supuesto de identificación, no la técnica. @kamber2018 ofrecen un camino intermedio, imponer una razón señal-ruido baja en el AR del crecimiento, que produce un ciclo BN amplio y estable en tiempo real.
+El resultado desconcierta la primera vez. El ciclo BN tiene un desvío de `{python} f["bn_sd"]` puntos, el `{python} f["bn_share"]` % del HP, correlación `{python} f["bn_corr_hp"]` con él y correlación `{python} f["bn_corr_growth"]` con el crecimiento del trimestre: es, casi exactamente, la @eq-tendencias-bn-ar1. La razón es que un AR(2) del crecimiento del PBI tiene poca memoria, $\phi_1 + \phi_2 =$ `{python} f["bn_phi_sum"]`, así que casi todo lo que pasa este trimestre se espera que persista y casi todo es tendencia. @morley2003 mostraron que esta diferencia con los modelos de componentes no observados no es un error de ninguno de los dos: el modelo UC de la sección siguiente impone que los choques de tendencia y de ciclo sean independientes, y si se permite que estén correlacionados, los datos eligen una correlación cercana a $-1$ y la descomposición vuelve a ser la de Beveridge y Nelson. Lo que distingue a las dos es un supuesto de identificación, no la técnica. @kamber2018 ofrecen un camino intermedio, imponer una razón señal-ruido baja en el AR del crecimiento, que produce un ciclo BN amplio y estable en tiempo real.
 
 ## Componentes no observados {#sec-tendencias-uc}
 
@@ -515,9 +515,9 @@ profile = np.array(profile)
 f["profile_drop"] = f"{profile.max() - profile[0]:.1f}"
 ```
 
-Los datos de Estados Unidos no eligen ninguna de las dos convenciones del HP. El ciclo es persistente, $\phi = (`{python} f["clark_phi1"]`, `{python} f["clark_phi2"]`)$ con raíces de módulo `{python} f["clark_modulus"]`, no ruido blanco. Y la partición de varianzas es la opuesta a la del filtro: el choque de **nivel** de la tendencia tiene un desvío de `{python} f["clark_sd_eta"]` puntos por trimestre, el doble que el del ciclo (`{python} f["clark_sd_eps"]`), y el choque al crecimiento es casi nulo, `{python} f["clark_sd_zeta"]`. Es el **pile-up** de @stockwatson1998 anunciado en el @sec-estado: la verosimilitud empuja una varianza pequeña hasta cero. El resultado es una tendencia que absorbe casi todo lo que pasa y una brecha chica, con desvío de `{python} f["clark_sd_gap"]` puntos, aunque correlacionada con la de la CBO (`{python} f["clark_corr_cbo"]`).
+Los datos de Estados Unidos no eligen ninguna de las dos convenciones del HP. El ciclo es persistente, $\phi =$ (`{python} f["clark_phi1"]`, `{python} f["clark_phi2"]`) con raíces de módulo `{python} f["clark_modulus"]`, no ruido blanco. Y la partición de varianzas es la opuesta a la del filtro: el choque de **nivel** de la tendencia tiene un desvío de `{python} f["clark_sd_eta"]` puntos por trimestre, el doble que el del ciclo (`{python} f["clark_sd_eps"]`), y el choque al crecimiento es casi nulo, `{python} f["clark_sd_zeta"]`. Es el **pile-up** de @stockwatson1998 anunciado en el @sec-estado: la verosimilitud empuja una varianza pequeña hasta cero. El resultado es una tendencia que absorbe casi todo lo que pasa y una brecha chica, con desvío de `{python} f["clark_sd_gap"]` puntos, aunque correlacionada con la de la CBO (`{python} f["clark_corr_cbo"]`).
 
-El $\lambda$ implícito, $\hat\sigma_\varepsilon^2/\hat\sigma_\zeta^2 = `{python} f["clark_lambda"]`$, no se parece a 1600, pero tampoco es comparable: la equivalencia de la @sec-tendencias-hp-modelo presupone un ciclo de ruido blanco. La @fig-tendencias-clark muestra algo más inquietante. A la izquierda del máximo, la log-verosimilitud cae apenas `{python} f["profile_drop"]` puntos en más de un orden de magnitud de $\sigma_\zeta$: la función es casi plana a lo largo de una **cresta** que intercambia varianza de tendencia por persistencia del ciclo, y sobre esa cresta conviven historias económicas incompatibles que la muestra apenas distingue. Con la muestra hasta 2019 la partición ya era distinta (desvíos de `{python} f["pre_sd_eps"]`, `{python} f["pre_sd_eta"]` y `{python} f["pre_sd_zeta"]`): dos trimestres de pandemia la mueven, y para el Perú, en la @sec-tendencias-peru, el optimizador encuentra desde distintos puntos de partida tres óptimos locales con historias incompatibles. Máxima verosimilitud no es máxima sensatez. Identificar la partición requiere información **adicional** a la muestra, que es lo que aporta el prior.
+El $\lambda$ implícito, $\hat\sigma_\varepsilon^2/\hat\sigma_\zeta^2 =$ `{python} f["clark_lambda"]`, no se parece a 1600, pero tampoco es comparable: la equivalencia de la @sec-tendencias-hp-modelo presupone un ciclo de ruido blanco. La @fig-tendencias-clark muestra algo más inquietante. A la izquierda del máximo, la log-verosimilitud cae apenas `{python} f["profile_drop"]` puntos en más de un orden de magnitud de $\sigma_\zeta$: la función es casi plana a lo largo de una **cresta** que intercambia varianza de tendencia por persistencia del ciclo, y sobre esa cresta conviven historias económicas incompatibles que la muestra apenas distingue. Con la muestra hasta 2019 la partición ya era distinta (desvíos de `{python} f["pre_sd_eps"]`, `{python} f["pre_sd_eta"]` y `{python} f["pre_sd_zeta"]`): dos trimestres de pandemia la mueven, y para el Perú, en la @sec-tendencias-peru, el optimizador encuentra desde distintos puntos de partida tres óptimos locales con historias incompatibles. Máxima verosimilitud no es máxima sensatez. Identificar la partición requiere información **adicional** a la muestra, que es lo que aporta el prior.
 
 ```{python}
 #| label: fig-tendencias-clark
@@ -592,7 +592,7 @@ summary = pd.DataFrame({
     "phi1": post["phi"][:, 0], "phi2": post["phi"][:, 1],
     "rho_g": post["rho_g"], "g media": post["gbar"]})
 pd.DataFrame({"media": summary.mean(),
-              "desvío": summary.std()}).T.round(3)
+              "desvío": summary.std()}).round(3)
 ```
 
 ```{python}
@@ -790,7 +790,7 @@ f["covid_last"] = minus(f"{gap_covid.iloc[-1]:.1f}")
 f["covid_corr_cbo"] = f"{gap_covid.corr(cbo):.2f}"
 ```
 
-Las escalas leen la pandemia como un choque de ciclo gigantesco y transitorio: la mediana de $\lambda_2$ es `{python} f["lam2"]` para 2020T2, y la cola decae con $\rho = `{python} f["lam_rho"]`$, es decir dentro del año. El potencial atraviesa 2020 casi sin moverse, y la varianza del ciclo del resto de la muestra baja de `{python} f["uc_sd_eps"]` a `{python} f["covid_sd_eps"]`, porque ya no tiene que explicar 2020. El criterio WAIC, que compara los modelos por su densidad predictiva un paso adelante acumulada [@watanabe2010; @gelman2014] y se calcula con los términos de la @eq-estado-verosimilitud en cada extracción, prefiere el modelo con escalas sin ambigüedad: `{python} f["waic_covid"]` contra `{python} f["waic_uc"]`, donde menos es mejor.
+Las escalas leen la pandemia como un choque de ciclo gigantesco y transitorio: la mediana de $\lambda_2$ es `{python} f["lam2"]` para 2020T2, y la cola decae con $\rho =$ `{python} f["lam_rho"]`, es decir dentro del año. El potencial atraviesa 2020 casi sin moverse, y la varianza del ciclo del resto de la muestra baja de `{python} f["uc_sd_eps"]` a `{python} f["covid_sd_eps"]`, porque ya no tiene que explicar 2020. El criterio WAIC, que compara los modelos por su densidad predictiva un paso adelante acumulada [@watanabe2010; @gelman2014] y se calcula con los términos de la @eq-estado-verosimilitud en cada extracción, prefiere el modelo con escalas sin ambigüedad: `{python} f["waic_covid"]` contra `{python} f["waic_uc"]`, donde menos es mejor.
 
 ### Cuatro brechas, una serie {#sec-tendencias-brechas}
 
@@ -1017,8 +1017,13 @@ for name, p in optima_pe:
                  "sd ciclo": np.sqrt(p["s2_eps"]),
                  "sd nivel": np.sqrt(p["s2_eta"]),
                  "sd crecimiento": np.sqrt(p["s2_zeta"])})
-table_pe = pd.DataFrame(rows).round(3).drop_duplicates()
-table_pe.set_index("muestra")
+table_pe = pd.DataFrame(rows).round(3)
+table_pe = table_pe.drop_duplicates(
+    subset=table_pe.columns.drop("muestra"))
+pre = table_pe["muestra"] == "hasta 2019"
+table_pe.loc[pre, "muestra"] = [
+    f"2019 ({k})" for k in range(1, pre.sum() + 1)]
+table_pe.set_index("muestra").T
 ```
 
 ```{python}
@@ -1034,7 +1039,7 @@ assert len(table_pe) == 4, "three corners plus the full sample"
 assert np.sqrt(p_full["s2_zeta"]) < 1e-3
 ```
 
-El cuadro lista los óptimos locales que el optimizador encuentra desde varios puntos de partida con la muestra hasta 2019, y el óptimo de la muestra completa. Hasta 2019, el máximo global elige la esquina opuesta a la de Estados Unidos: el choque de nivel se va a cero, el pile-up clásico, y la tendencia se mueve por su crecimiento, con un ciclo persistente ($\phi_1 = `{python} f["pe_phi1"]`$) y un $\lambda$ implícito de `{python} f["pe_lam"]`. Pero hay otro óptimo con los dos choques de tendencia en cero, una tendencia determinista, y otro con los dos choques grandes y un ciclo poco persistente, y los tres difieren en apenas `{python} f["pe_ll_gap"]` puntos de verosimilitud: tres historias económicas incompatibles que la muestra casi no distingue. Con 2020 adentro, el máximo salta a la esquina espejo: choques de nivel con desvío de `{python} f["pe_full_sd_eta"]` puntos por trimestre, el potencial saltando tres por ciento cada tres meses, y el choque al crecimiento en cero. Dos trimestres vuelcan la descomposición entera, y no es un problema del optimizador: es la cresta plana de la @sec-tendencias-clark, donde la muestra decide la esquina.
+El cuadro lista los óptimos locales que el optimizador encuentra desde varios puntos de partida con la muestra hasta 2019, y el óptimo de la muestra completa. Hasta 2019, el máximo global elige la esquina opuesta a la de Estados Unidos: el choque de nivel se va a cero, el pile-up clásico, y la tendencia se mueve por su crecimiento, con un ciclo persistente ($\phi_1 =$ `{python} f["pe_phi1"]`) y un $\lambda$ implícito de `{python} f["pe_lam"]`. Pero hay otro óptimo con los dos choques de tendencia en cero, una tendencia determinista, y otro con los dos choques grandes y un ciclo poco persistente, y los tres difieren en apenas `{python} f["pe_ll_gap"]` puntos de verosimilitud: tres historias económicas incompatibles que la muestra casi no distingue. Con 2020 adentro, el máximo salta a la esquina espejo: choques de nivel con desvío de `{python} f["pe_full_sd_eta"]` puntos por trimestre, el potencial saltando tres por ciento cada tres meses, y el choque al crecimiento en cero. Dos trimestres vuelcan la descomposición entera, y no es un problema del optimizador: es la cresta plana de la @sec-tendencias-clark, donde la muestra decide la esquina.
 
 ```{python}
 #| label: peru-gibbs

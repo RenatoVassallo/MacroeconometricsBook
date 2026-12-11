@@ -393,10 +393,10 @@ def sd_growth(level, first, second):
     return out
 
 
-print("Perú, 2011-2026 contra 1996-2010 (%):",
-      sd_growth(gdp_pe, "2010", "2011"))
-print("EE.UU., 2014-2026 contra 2002-2013 (%):",
-      sd_growth(gdp_us_nsa, "2013", "2014"))
+print("Perú, 2011-2026 contra 1996-2010 (%):")
+print(sd_growth(gdp_pe, "2010", "2011"))
+print("EE.UU., 2014-2026 contra 2002-2013 (%):")
+print(sd_growth(gdp_us_nsa, "2013", "2014"))
 ```
 En el PBI peruano sin ajustar, y dejando fuera 2020 y 2021, la desviación estándar de la variación trimestral es 98 % mayor en 2011-2026 que en 1996-2010 medida en soles, y sólo 2 % mayor medida en logaritmos. Pero es una hipótesis que se contrasta serie por serie, no una propiedad del logaritmo: en el PBI de Estados Unidos la misma comparación da 49 y 16 %.
 

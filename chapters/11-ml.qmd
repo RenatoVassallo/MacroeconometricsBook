@@ -436,7 +436,7 @@ La información del futuro entra por muchas puertas además de la validación al
 
 ## Aplicación: pronosticar la inflación {#sec-ml-aplicacion}
 
-La aplicación compara siete pronósticos de la inflación promedio a uno y a doce meses: los dos rivales pequeños, el AR directo con cuatro rezagos y el promedio de los últimos doce meses, y cinco modelos que usan todo el panel: factores, ridge, lasso, bosque aleatorio y boosting. Las penalizaciones del ridge y del lasso son las de la @sec-ml-encogimiento, elegidas con datos hasta 1989. Los orígenes van de enero de 1990 al último mes con objetivo observado, y todos los modelos se reestiman cada diciembre siguiendo el @alg-ml-backtest. Un pronóstico se asigna a un subperíodo si todos los meses que pronostica caen dentro de él, y la columna «sin 2020-22» excluye todo pronóstico cuyo objetivo toca algún mes de esos tres años.
+La aplicación compara siete pronósticos de la inflación promedio a uno y a doce meses: los dos rivales pequeños, el AR directo con cuatro rezagos y el promedio de los últimos doce meses, y cinco modelos que usan todo el panel: factores, ridge, lasso, bosque aleatorio y boosting. Las penalizaciones del ridge y del lasso son las de la @sec-ml-encogimiento, elegidas con datos hasta 1989. Los orígenes van de enero de 1990 al último mes con objetivo observado, y todos los modelos se reestiman cada diciembre siguiendo el @alg-ml-backtest. Las tres primeras columnas de la tabla son subperíodos, y un pronóstico se asigna a uno si todos los meses que pronostica caen dentro de él; la cuarta es la muestra completa, y la quinta, «sin 2020-22», excluye todo pronóstico cuyo objetivo toca algún mes de esos tres años.
 
 ```{python}
 #| label: tbl-ml-resultados
@@ -480,7 +480,12 @@ table = pd.DataFrame(relative).reindex(order, level="model")
 for h in (1, 12):
     table.loc[(h, "AR"), :] = pd.DataFrame(level).loc[h]
 table.index.names = ["h", "modelo"]
-table.round(2)
+shown = table[["1990-2007", "2008-2019", "2020-2025",
+               "1990-2025", "sin 2020-22"]].round(2)
+shown.columns = pd.MultiIndex.from_tuples(
+    [("1990-", "2007"), ("2008-", "2019"), ("2020-", "2025"),
+     ("1990-", "2025"), ("sin", "2020-22")])
+shown
 ```
 
 ```{python}
